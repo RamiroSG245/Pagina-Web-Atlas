@@ -140,7 +140,7 @@ export default function Footer() {
         <div className="border-t border-white/10 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center gap-4">
 
           {/* Copyright */}
-          <p className="text-on-surface-variant/50 text-xs text-center md:text-left">
+          <p className="text-on-surface-variant/80 text-xs text-center md:text-left">
             &copy; 2026 {company.name}. Todos los derechos reservados.
           </p>
 

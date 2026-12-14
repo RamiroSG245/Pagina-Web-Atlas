@@ -255,11 +255,11 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-primary-container text-white font-black uppercase tracking-widest hover:brightness-110 transition-all rounded-sm shadow-[0_0_20px_rgba(255,170,1,0.2)] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-4 bg-primary-container text-on-primary-container font-black uppercase tracking-widest hover:brightness-110 transition-all rounded-sm shadow-[0_0_20px_rgba(255,170,1,0.2)] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'Enviando...' : 'Comenzar Proyecto'}
                 </button>
-                <p className="flex items-center justify-center gap-1.5 text-[10px] text-on-surface-variant/60 mt-3">
+                <p className="flex items-center justify-center gap-1.5 text-xs text-on-surface-variant/60 mt-3">
                   <span>🔒</span>
                   Tus datos están protegidos. Nos pondremos en contacto en menos de 24 horas.
                 </p>

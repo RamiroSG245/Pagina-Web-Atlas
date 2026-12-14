@@ -79,12 +79,12 @@ export default function ProjectsSection() {
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 p-8 w-full">
-                <span className="text-secondary font-bold text-[10px] tracking-widest uppercase mb-2 block">
+                <span className="text-secondary font-bold text-xs tracking-widest uppercase mb-2 block">
                   {project.client}
                 </span>
-                <h4 className="font-headline text-xl font-bold text-on-surface group-hover:text-primary transition-colors">
+                <h3 className="font-headline text-xl font-bold text-on-surface group-hover:text-primary transition-colors">
                   {project.title}
-                </h4>
+                </h3>
               </div>
             </motion.div>
           ))}

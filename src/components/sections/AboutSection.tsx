@@ -100,7 +100,7 @@ export default function AboutSection() {
                   {reason.number}
                 </div>
                 <div>
-                  <h4 className="text-base md:text-xl font-bold mb-1 md:mb-2">{reason.title}</h4>
+                  <h3 className="text-base md:text-xl font-bold mb-1 md:mb-2">{reason.title}</h3>
                   <p className="text-sm md:text-base text-on-surface-variant leading-relaxed">
                     {reason.description}
                   </p>

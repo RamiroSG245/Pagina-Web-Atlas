@@ -83,7 +83,7 @@ export default function HeroSection() {
             <a
               href="#contacto"
               onClick={(e) => { e.preventDefault(); scrollToSection('#contacto') }}
-              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3 sm:px-10 sm:py-5 text-sm sm:text-base bg-primary-container text-white hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
+              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3 sm:px-10 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
             >
               Comenzar Proyecto
             </a>
@@ -121,11 +121,11 @@ export default function HeroSection() {
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,_rgba(255,170,1,0.15)_0%,_transparent_50%)]" />
 
               {/* Load monitoring badge */}
-              <div className="absolute top-6 right-6 flex flex-col gap-2 items-end">
+              <div className="absolute top-3 right-4 z-10 flex flex-col gap-1.5 items-end">
                 <div className="w-24 h-1 bg-primary-container/30 rounded-full overflow-hidden">
                   <div className="w-2/3 h-full bg-primary-container" />
                 </div>
-                <span className="text-[10px] font-mono text-primary/60 uppercase">
+                <span className="text-xs font-mono text-primary/60 uppercase">
                   Monitoreo de Carga
                 </span>
               </div>
@@ -137,9 +137,9 @@ export default function HeroSection() {
                     <span className="material-symbols-outlined text-7xl text-primary mb-4 block">
                       developer_board
                     </span>
-                    <h3 className="font-headline text-2xl font-bold text-on-surface">
+                    <p className="font-headline text-2xl font-bold text-on-surface">
                       Control Inteligente
-                    </h3>
+                    </p>
                     <p className="text-on-surface-variant text-sm mt-2 font-mono">
                       OPTIMIZANDO LA PRODUCCIÓN
                     </p>

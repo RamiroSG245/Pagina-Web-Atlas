@@ -65,7 +65,7 @@ export function LimelightNav({
                 }}
                 transition={{ duration: 0.2 }}
                 className={clsx(
-                  'text-[10px] font-bold uppercase tracking-widest font-headline whitespace-nowrap',
+                  'text-xs font-bold uppercase tracking-widest font-headline whitespace-nowrap',
                   isActive ? 'text-primary' : 'group-hover:text-on-surface',
                 )}
               >

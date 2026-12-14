@@ -18,7 +18,7 @@ export default function Button({
 
   const variants = {
     primary:
-      'px-10 py-5 bg-primary-container text-white hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]',
+      'px-10 py-5 bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]',
     outline:
       'px-10 py-5 border border-outline-variant text-on-surface hover:bg-white/5 flex items-center gap-3',
   }
