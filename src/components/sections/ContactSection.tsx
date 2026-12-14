@@ -13,6 +13,7 @@ const schema = z.object({
   email: z.string().min(1, 'El email es requerido').email('Email inválido'),
   empresa: z.string().min(2, 'Ingresá el nombre de tu empresa'),
   mensaje: z.string().min(10, 'El mensaje debe tener al menos 10 caracteres'),
+  website: z.string().optional(),
 })
 
 type ContactFormData = z.infer<typeof schema>
@@ -38,6 +39,7 @@ function FieldError({ message }: { message?: string }) {
 
 export default function ContactSection() {
   const [success, setSuccess] = useState(false)
+  const [sendError, setSendError] = useState(false)
 
   const {
     register,
@@ -47,9 +49,19 @@ export default function ContactSection() {
     resolver: zodResolver(schema),
   })
 
-  const onSubmit = async (_data: ContactFormData) => {
-    await new Promise((r) => setTimeout(r, 800))
-    setSuccess(true)
+  const onSubmit = async (data: ContactFormData) => {
+    setSendError(false)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setSuccess(true)
+    } catch {
+      setSendError(true)
+    }
   }
 
   return (
@@ -251,6 +263,22 @@ export default function ContactSection() {
                   />
                   <FieldError message={errors.mensaje?.message} />
                 </div>
+
+                {/* Honeypot: hidden from people and assistive tech, bots tend to fill it */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input {...register('website')} id="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
+
+                {sendError && (
+                  <p role="alert" className="text-sm text-error border border-error/40 rounded-sm px-4 py-3">
+                    No pudimos enviar tu mensaje. Intentá de nuevo o escribinos a{' '}
+                    <a href="mailto:jorge.segovia@atlas-tecnologias.com" className="underline">
+                      jorge.segovia@atlas-tecnologias.com
+                    </a>
+                    .
+                  </p>
+                )}
 
                 <button
                   type="submit"
