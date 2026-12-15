@@ -70,8 +70,23 @@ export default function ProcessLine() {
   const [geo, setGeo] = useState<LineGeometry | null>(null)
   const [reached, setReached] = useState(0)
 
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 55%'] })
-  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
+  // The signal must finish while the line is still in the reading zone.
+  // Horizontal (md+): the track sits at the top of the list, so key the whole
+  // run to the list's top edge travelling from 85% to 45% of the viewport.
+  // Vertical (mobile): the track spans the list, so finish when its end
+  // reaches 90% of the viewport (last node around mid-screen).
+  const { scrollYProgress: rowProgress } = useScroll({ target: listRef, offset: ['start 85%', 'start 45%'] })
+  const { scrollYProgress: columnProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 90%'] })
+  const horizontalRef = useRef(true)
+  horizontalRef.current = geo?.horizontal ?? true
+  const layoutProgress = useTransform([rowProgress, columnProgress], ([row, column]: number[]) =>
+    horizontalRef.current ? row : column,
+  )
+  const smooth = useSpring(layoutProgress, {
+    stiffness: 320,
+    damping: 40,
+    restDelta: 0.001,
+  })
   const full = useMotionValue(1)
   const progress = reduceMotion ? full : smooth
   const headPos = useTransform(progress, (v) => `${v * 100}%`)
@@ -87,7 +102,7 @@ export default function ProcessLine() {
   }, [])
 
   const countReached = (v: number) =>
-    geo ? geo.stops.filter((stop) => v >= stop - 0.002).length : 0
+    geo ? geo.stops.filter((stop) => v >= stop - 0.01).length : 0
 
   useMotionValueEvent(smooth, 'change', (v) => {
     if (reduceMotion) return
