@@ -1,31 +1,23 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { motion, useMotionValue, useAnimationFrame } from 'framer-motion'
-import { clients } from '../../data/clients'
-import { stats } from '../../data/stats'
-import RollingNumber from '../ui/RollingNumber'
-import { fadeUp, staggerContainer } from '../../lib/animations'
+import { clients, type Client } from '../../data/clients'
+import { fadeUp } from '../../lib/animations'
 
-function StatCard({ label, target }: { label: string; target: number }) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      className="p-4 sm:p-6 bg-surface-container border-t-2 border-primary"
-    >
-      <div className="text-3xl sm:text-4xl font-headline font-bold text-on-surface mb-2 tabular-nums">
-        <span aria-hidden="true">
-          +<RollingNumber value={target} />
-        </span>
-        <span className="sr-only">+{target}</span>
-      </div>
-      <div className="text-on-surface-variant text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest font-bold">
-        {label}
-      </div>
-    </motion.div>
-  )
+/**
+ * Optical sizing: every logo gets roughly the same visual area, so wide
+ * wordmarks render shorter and compact marks render taller, capped so no
+ * logo dominates the row. Values are desktop pixels; mobile scales them down.
+ */
+const LOGO_AREA = 7600
+const LOGO_MAX_HEIGHT = 60
+
+function logoHeight({ width, height }: Client) {
+  const ratio = width / height
+  return Math.round(Math.min(LOGO_MAX_HEIGHT, Math.sqrt(LOGO_AREA / ratio)))
 }
 
 function ClientMarquee() {
-  const trackRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
   const x = useMotionValue(0)
   const isDragging = useRef(false)
   const [dragging, setDragging] = useState(false)
@@ -38,7 +30,6 @@ function ClientMarquee() {
     if (isDragging.current || !trackRef.current) return
     const halfWidth = trackRef.current.scrollWidth / 2
     if (halfWidth === 0) return
-    // Maintain the same ~60s cycle as the original CSS animation
     const speed = halfWidth / 60000
     let next = x.get() - delta * speed
     if (next <= -halfWidth) next += halfWidth
@@ -55,8 +46,7 @@ function ClientMarquee() {
 
   function onPointerMove(e: React.PointerEvent) {
     if (!isDragging.current) return
-    const delta = e.clientX - dragStartX.current
-    x.set(dragStartXValue.current + delta)
+    x.set(dragStartXValue.current + (e.clientX - dragStartX.current))
   }
 
   function onPointerUp() {
@@ -74,70 +64,59 @@ function ClientMarquee() {
 
   return (
     <div
-      className={`overflow-hidden select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      className={`overflow-hidden select-none touch-pan-y [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <motion.div
+      <motion.ul
         ref={trackRef}
         style={{ x }}
-        className="flex gap-10 md:gap-16 items-center py-4 w-max"
+        className="flex gap-12 md:gap-20 items-center h-16 md:h-20 w-max"
       >
         {items.map((client, i) => (
-          <div
+          <li
             key={`${client.name}-${i}`}
-            className="flex-shrink-0 opacity-60 hover:opacity-100 transition-all duration-300"
+            aria-hidden={i >= clients.length}
+            className="flex-shrink-0 flex items-center"
           >
             <img
               src={client.logo}
               alt={client.name}
-              className="h-[34px] md:h-11 w-auto max-w-[150px] md:max-w-[190px] object-contain"
+              width={client.width}
+              height={client.height}
+              style={{ '--logo-h': `${logoHeight(client)}px` } as CSSProperties}
+              className="w-auto h-[calc(var(--logo-h)*0.75)] md:h-[var(--logo-h)] opacity-90 transition-opacity duration-300 hover:opacity-100"
               loading="lazy"
               draggable={false}
             />
-          </div>
+          </li>
         ))}
-      </motion.div>
+      </motion.ul>
     </div>
   )
 }
 
 export default function ClientsSection() {
   return (
-    <section className="py-16 md:py-24 bg-surface-container-low overflow-hidden">
-      <motion.div
+    <section
+      aria-labelledby="clients-heading"
+      className="pt-10 pb-12 md:pt-14 md:pb-16 overflow-hidden bg-surface-container-lowest"
+    >
+      <motion.p
+        id="clients-heading"
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
-        className="max-w-7xl mx-auto px-5 sm:px-8 mb-8 md:mb-12 text-center"
+        className="px-5 mb-6 md:mb-8 text-center text-sm md:text-base text-on-surface-variant"
       >
-        <h2 className="font-headline text-xl sm:text-2xl font-bold text-on-surface/60 uppercase tracking-wider sm:tracking-widest">
-          Empresas que Confían en Nosotros
-        </h2>
-      </motion.div>
+        Empresas que confían en nosotros
+      </motion.p>
 
       <ClientMarquee />
-
-      {/* Stats */}
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-60px' }}
-        className="max-w-7xl mx-auto px-5 sm:px-8 mt-12 md:mt-24 grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-6 md:gap-8 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1"
-      >
-        {stats.map((stat) => (
-          <StatCard
-            key={stat.label}
-            label={stat.label}
-            target={stat.value}
-          />
-        ))}
-      </motion.div>
     </section>
   )
 }
