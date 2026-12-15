@@ -42,7 +42,7 @@ const contactInfo = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-16 w-full overflow-hidden pb-8">
+    <footer className="relative z-10 mt-12 md:mt-16 w-full overflow-hidden pb-8">
 
       {/* Glow blobs */}
       <div className="pointer-events-none absolute top-0 left-1/2 z-0 h-full w-full -translate-x-1/2 select-none">
@@ -51,17 +51,17 @@ export default function Footer() {
       </div>
 
       {/* Glass container */}
-      <div className="glass-panel relative mx-auto max-w-screen-xl rounded-t-2xl border border-outline-variant/10 px-6 pt-16 pb-10 sm:px-8 lg:px-12">
+      <div className="glass-panel relative mx-auto max-w-screen-xl rounded-t-2xl border border-outline-variant/10 px-5 pt-12 pb-8 sm:px-8 sm:pt-16 sm:pb-10 lg:px-12">
 
         {/* 4-column grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 mb-10 md:mb-12">
 
           {/* Col 1 — Identidad */}
-          <div className="flex flex-col items-center md:items-start">
+          <div className="col-span-2 lg:col-span-1 flex flex-col items-center md:items-start">
             <img
               src={company.logo}
               alt="ATLAS Tecnologías"
-              className="h-30 w-auto"
+              className="h-24 md:h-30 w-auto"
             />
             <p className="text-on-surface-variant mt-4 max-w-xs text-center text-sm leading-relaxed md:text-left">
               {company.description}
@@ -73,12 +73,12 @@ export default function Footer() {
             <div className="mb-4 text-xs font-semibold tracking-widest text-primary uppercase">
               Navegación
             </div>
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-1 text-sm">
               {navLinks.map(({ text, href }) => (
                 <li key={text}>
                   <a
                     href={href}
-                    className="text-on-surface-variant hover:text-primary transition-colors"
+                    className="inline-block py-1.5 text-on-surface-variant hover:text-primary transition-colors"
                   >
                     {text}
                   </a>
@@ -92,12 +92,12 @@ export default function Footer() {
             <div className="mb-4 text-xs font-semibold tracking-widest text-primary uppercase">
               Servicios
             </div>
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-1 text-sm">
               {services.map(({ title }) => (
                 <li key={title}>
                   <a
                     href="/#servicios"
-                    className="text-on-surface-variant hover:text-primary transition-colors"
+                    className="inline-block py-1.5 text-on-surface-variant hover:text-primary transition-colors"
                   >
                     {title}
                   </a>
@@ -106,8 +106,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4 — Contacto */}
-          <div className="text-center md:text-left">
+          <div className="col-span-2 lg:col-span-1 text-center md:text-left">
             <div className="mb-4 text-xs font-semibold tracking-widest text-primary uppercase">
               Contacto
             </div>

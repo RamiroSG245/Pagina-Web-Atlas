@@ -11,12 +11,12 @@ function StatCard({ label, target }: { label: string; target: number }) {
     <motion.div
       ref={ref}
       variants={fadeUp}
-      className="p-6 bg-surface-container border-t-2 border-primary"
+      className="p-4 sm:p-6 bg-surface-container border-t-2 border-primary"
     >
-      <div className="text-4xl font-headline font-bold text-on-surface mb-2">
+      <div className="text-3xl sm:text-4xl font-headline font-bold text-on-surface mb-2">
         +{count}
       </div>
-      <div className="text-on-surface-variant text-sm uppercase tracking-widest font-bold">
+      <div className="text-on-surface-variant text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest font-bold">
         {label}
       </div>
     </motion.div>
@@ -83,7 +83,7 @@ function ClientMarquee() {
       <motion.div
         ref={trackRef}
         style={{ x }}
-        className="flex gap-16 items-center py-4 w-max"
+        className="flex gap-10 md:gap-16 items-center py-4 w-max"
       >
         {items.map((client, i) => (
           <div
@@ -93,7 +93,7 @@ function ClientMarquee() {
             <img
               src={client.logo}
               alt={client.name}
-              style={{ width: `${client.width ?? 140}px`, height: 'auto' }}
+              className="h-[34px] md:h-11 w-auto max-w-[150px] md:max-w-[190px] object-contain"
               loading="lazy"
               draggable={false}
             />
@@ -106,15 +106,15 @@ function ClientMarquee() {
 
 export default function ClientsSection() {
   return (
-    <section className="py-24 bg-surface-container-low overflow-hidden">
+    <section className="py-16 md:py-24 bg-surface-container-low overflow-hidden">
       <motion.div
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
-        className="max-w-7xl mx-auto px-8 mb-12 text-center"
+        className="max-w-7xl mx-auto px-5 sm:px-8 mb-8 md:mb-12 text-center"
       >
-        <h2 className="font-headline text-2xl font-bold text-on-surface/60 uppercase tracking-widest">
+        <h2 className="font-headline text-xl sm:text-2xl font-bold text-on-surface/60 uppercase tracking-wider sm:tracking-widest">
           Empresas que Confían en Nosotros
         </h2>
       </motion.div>
@@ -127,7 +127,7 @@ export default function ClientsSection() {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: '-60px' }}
-        className="max-w-7xl mx-auto px-8 mt-24 grid grid-cols-2 md:grid-cols-5 gap-8"
+        className="max-w-7xl mx-auto px-5 sm:px-8 mt-12 md:mt-24 grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-6 md:gap-8 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1"
       >
         {stats.map((stat) => (
           <StatCard

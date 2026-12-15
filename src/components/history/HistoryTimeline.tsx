@@ -13,11 +13,11 @@ function ProjectCard({ project }: { project: HistoryProject }) {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-40px' }}
-      className={`relative bg-surface-container-low border border-outline-variant/20 rounded-lg p-6 transition-colors hover:border-primary/40 ${
+      className={`relative bg-surface-container-low border border-outline-variant/20 rounded-lg p-4 sm:p-6 transition-colors hover:border-primary/40 ${
         project.featured ? 'border-t-2 border-t-primary' : ''
       }`}
     >
-      <header className="flex items-center gap-4 mb-4">
+      <header className="flex items-center gap-3 sm:gap-4 mb-4">
         <div className="h-12 w-24 sm:h-14 sm:w-28 shrink-0 rounded-md bg-surface-container-high flex items-center justify-center px-2 py-1.5 sm:px-2.5 sm:py-2">
           {logo ? (
             <img src={logo} alt="" loading="lazy" className="h-full w-full object-contain" />
@@ -30,9 +30,14 @@ function ProjectCard({ project }: { project: HistoryProject }) {
           <p className="text-xs uppercase tracking-wider text-on-surface-variant truncate">
             {project.specialty}
           </p>
+          {project.featured && (
+            <span className="sm:hidden mt-1.5 inline-block text-xs font-bold uppercase tracking-widest text-on-primary-container bg-primary px-2 py-0.5 rounded-sm">
+              Destacado
+            </span>
+          )}
         </div>
         {project.featured && (
-          <span className="shrink-0 text-[0.7rem] font-bold uppercase tracking-widest text-on-primary-container bg-primary px-2 py-1 rounded-sm">
+          <span className="hidden sm:inline-block shrink-0 text-xs font-bold uppercase tracking-widest text-on-primary-container bg-primary px-2 py-1 rounded-sm">
             Destacado
           </span>
         )}
@@ -98,7 +103,7 @@ function YearProjects({
   const listId = `year-${year}-projects`
 
   return (
-    <div className="flex-1 min-w-0 pl-11 md:pl-0">
+    <div className="flex-1 min-w-0 pl-9 md:pl-0">
       <div id={listId} className="grid grid-cols-1 xl:grid-cols-2 gap-5 content-start">
         {shown.map((project) => (
           <ProjectCard key={`${project.client}-${project.title}-${project.year}`} project={project} />

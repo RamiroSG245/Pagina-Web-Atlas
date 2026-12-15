@@ -177,3 +177,10 @@ body {
     background: #ffaa01;
   }
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -53,9 +53,9 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contacto" className="py-32 bg-surface-container-lowest">
-      <div className="max-w-7xl mx-auto px-8">
-        <div className="grid lg:grid-cols-5 gap-16">
+    <section id="contacto" className="py-20 md:py-32 bg-surface-container-lowest">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid lg:grid-cols-5 gap-12 lg:gap-16">
           {/* Info — stagger */}
           <motion.div
             className="lg:col-span-2"
@@ -69,7 +69,7 @@ export default function ContactSection() {
               <h2 className="font-headline text-4xl md:text-5xl font-bold text-on-surface tracking-tighter mb-8">
                 Hablemos
               </h2>
-              <p className="text-on-surface-variant mb-12 leading-relaxed">
+              <p className="text-on-surface-variant mb-8 md:mb-12 leading-relaxed">
                 Nuestro equipo está listo para asesorarte. Contáctanos para
                 coordinar una evaluación técnica de tus procesos industriales.
               </p>
@@ -92,7 +92,7 @@ export default function ContactSection() {
               ))}
             </motion.div>
 
-            <motion.div variants={fadeUp} className="mt-12 flex gap-4">
+            <motion.div variants={fadeUp} className="mt-8 md:mt-12 flex gap-4">
               <ShinyButton
                 href="https://www.instagram.com/atlastecnologias/?hl=es"
                 ariaLabel="Instagram de Atlas Tecnologías"
@@ -127,7 +127,7 @@ export default function ContactSection() {
                 initial={{ opacity: 0, scale: 0.88 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.45, ease: [0.34, 1.3, 0.64, 1] }}
-                className="glass-panel p-8 md:p-12 border border-green-500/20 rounded-xl flex flex-col items-center justify-center gap-6 min-h-[400px] text-center"
+                className="glass-panel p-6 sm:p-8 md:p-12 border border-green-500/20 rounded-xl flex flex-col items-center justify-center gap-6 min-h-[400px] text-center"
               >
                 {/* Animated SVG checkmark */}
                 <motion.div
@@ -178,7 +178,7 @@ export default function ContactSection() {
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
-                className="glass-panel p-8 md:p-12 border border-outline-variant/10 rounded-xl space-y-6"
+                className="glass-panel p-5 sm:p-8 md:p-12 border border-outline-variant/10 rounded-xl space-y-5 sm:space-y-6"
               >
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>

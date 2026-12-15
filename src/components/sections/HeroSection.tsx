@@ -32,7 +32,7 @@ export default function HeroSection() {
   return (
     <section
       id="inicio"
-      className="relative min-h-screen lg:min-h-[1024px] flex items-start pt-50 overflow-hidden bg-surface-container-lowest"
+      className="relative min-h-[100svh] lg:min-h-[1024px] flex items-start pt-32 sm:pt-50 pb-16 overflow-hidden bg-surface-container-lowest"
     >
       {/* Particle canvas — parallax */}
       <motion.div className="absolute inset-x-0 top-0 bottom-[-80px] z-0" style={{ y: parallaxY }}>
@@ -51,14 +51,14 @@ export default function HeroSection() {
         >
           <motion.div variants={fadeUp} className="flex items-center gap-4 mb-6 overflow-hidden">
             <span className="w-8 shrink-0 h-[1px] bg-secondary-container" />
-            <span className="text-secondary-container text-xs font-black tracking-[0.3em] uppercase">
+            <span className="text-secondary-container text-xs font-black tracking-[0.2em] sm:tracking-[0.3em] uppercase">
               TELEMETRÍA • CONTROL • AUTOMATIZACIÓN
             </span>
           </motion.div>
 
           <motion.h1
             variants={fadeUp}
-            className="font-headline text-5xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tighter mb-8 text-white"
+            className="font-headline text-[2.6rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tighter mb-8 text-white"
           >
             Ingeniería y <br />
             <span className="gradient-text" style={{ fontFamily: "'Zen Dots'", letterSpacing: '-0.001em', lineHeight: '1em', fontSize: '0.75em', fontWeight: 400 }}>Automatización <br />
@@ -67,7 +67,7 @@ export default function HeroSection() {
 
           <motion.p
             variants={fadeUp}
-            className="text-on-surface-variant text-base sm:text-lg md:text-xl max-w-2xl mb-12 leading-relaxed font-light"
+            className="text-on-surface-variant text-base sm:text-lg md:text-xl max-w-2xl mb-10 sm:mb-12 leading-relaxed font-light"
           >
             Soluciones integrales para la {' '}
             <span className="text-on-surface font-medium">
@@ -79,18 +79,18 @@ export default function HeroSection() {
             </span> de procesos para la industria energética
           </motion.p>
 
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 items-start">
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-start">
             <a
               href="#contacto"
               onClick={(e) => { e.preventDefault(); scrollToSection('#contacto') }}
-              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3 sm:px-10 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
+              className="text-center font-black uppercase tracking-widest rounded-sm transition-all px-6 py-4 sm:px-10 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
             >
               Comenzar Proyecto
             </a>
             <a
               href="#proyectos"
               onClick={(e) => { e.preventDefault(); scrollToSection('#proyectos') }}
-              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3 sm:px-10 sm:py-5 text-sm sm:text-base border border-outline-variant text-on-surface hover:bg-white/5 flex items-center gap-3"
+              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-4 sm:px-10 sm:py-5 text-sm sm:text-base border border-outline-variant text-on-surface hover:bg-white/5 flex items-center justify-center gap-3"
             >
               Portafolio{' '}
               <span className="material-symbols-outlined text-xl">

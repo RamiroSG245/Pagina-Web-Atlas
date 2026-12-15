@@ -9,7 +9,7 @@ export default function ProjectsSection() {
   return (
     <section
       id="proyectos"
-      className="py-32 relative overflow-hidden"
+      className="py-20 md:py-32 relative overflow-hidden"
       style={{ backgroundColor: '#090f1c' }}
     >
       {/* Precision grid background */}
@@ -27,14 +27,14 @@ export default function ProjectsSection() {
         />
       </motion.div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
         {/* Header */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
-          className="mb-20 text-center"
+          className="mb-10 md:mb-20 text-center"
         >
           <motion.span
             variants={fadeUp}
@@ -58,13 +58,13 @@ export default function ProjectsSection() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="-mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 lg:gap-8 sm:overflow-visible"
         >
           {projects.map((project) => (
             <motion.div
               key={project.title}
               variants={fadeUp}
-              className="group relative bg-surface-container-low overflow-hidden rounded-lg border border-outline-variant/10"
+              className="group relative shrink-0 w-[82%] snap-start sm:w-auto bg-surface-container-low overflow-hidden rounded-lg border border-outline-variant/10"
             >
               <div className="aspect-[4/3.2] overflow-hidden">
                 <div
@@ -78,7 +78,7 @@ export default function ProjectsSection() {
                 />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-              <div className="absolute bottom-0 left-0 p-8 w-full">
+              <div className="absolute bottom-0 left-0 p-5 sm:p-8 w-full">
                 <span className="text-secondary font-bold text-xs tracking-widest uppercase mb-2 block">
                   {project.client}
                 </span>

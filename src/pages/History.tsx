@@ -43,7 +43,7 @@ export default function History() {
   }, [])
 
   const chip = (active: boolean) =>
-    `px-4 py-2 rounded-sm text-sm font-bold border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+    `shrink-0 whitespace-nowrap px-4 py-2.5 rounded-sm text-sm font-bold border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
       active
         ? 'bg-primary text-on-primary-container border-primary'
         : 'border-outline-variant/40 text-on-surface-variant hover:text-on-surface hover:border-primary/50'
@@ -58,17 +58,18 @@ export default function History() {
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors"
+            className="inline-flex items-center gap-2 py-3 text-sm font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Volver al inicio
+            <span className="hidden sm:inline">Volver al inicio</span>
+            <span className="sm:hidden">Inicio</span>
           </Link>
         </div>
       </header>
 
       <main>
         {/* Hero */}
-        <section className="relative pt-44 pb-24 overflow-hidden">
+        <section className="relative pt-32 md:pt-44 pb-16 md:pb-24 overflow-hidden">
           <div className="absolute inset-0 micro-grid opacity-40 pointer-events-none" aria-hidden="true" />
           <div className="absolute -top-40 right-0 h-96 w-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" aria-hidden="true" />
 
@@ -76,7 +77,7 @@ export default function History() {
             variants={heroStagger}
             initial="hidden"
             animate="visible"
-            className="relative z-10 max-w-7xl mx-auto px-8"
+            className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8"
           >
             <motion.span
               variants={fadeUp}
@@ -99,7 +100,7 @@ export default function History() {
 
             <motion.div
               variants={fadeUp}
-              className="mt-16 pt-10 border-t border-outline-variant/30 grid grid-cols-2 md:grid-cols-4 gap-8"
+              className="mt-12 md:mt-16 pt-8 md:pt-10 border-t border-outline-variant/30 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8"
             >
               <StatCounter value={historyStats.projects} label="Proyectos ejecutados" />
               <StatCounter value={historyStats.clients} label="Clientes" />
@@ -110,9 +111,9 @@ export default function History() {
         </section>
 
         {/* Filters + timeline */}
-        <section className="relative pb-32" aria-label="Línea de tiempo de proyectos">
-          <div className="max-w-7xl mx-auto px-8">
-            <div role="group" aria-label="Filtrar por especialidad" className="flex flex-wrap gap-2 mb-16">
+        <section className="relative pb-20 md:pb-32" aria-label="Línea de tiempo de proyectos">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div role="group" aria-label="Filtrar por especialidad" className="-mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-12 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap md:mb-16">
               <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
                 Todos <span className="opacity-70">{historyProjects.length}</span>
               </button>
@@ -128,9 +129,9 @@ export default function History() {
         </section>
 
         {/* CTA */}
-        <section className="pb-24">
-          <div className="max-w-7xl mx-auto px-8">
-            <div className="relative overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-low p-10 md:p-16">
+        <section className="pb-16 md:pb-24">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="relative overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-low p-6 sm:p-10 md:p-16">
               <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl pointer-events-none" aria-hidden="true" />
               <p className="text-primary font-bold tracking-widest uppercase text-xs mb-4">
                 Hablemos de su próximo proyecto
@@ -144,7 +145,7 @@ export default function History() {
               </p>
               <a
                 href="/#contacto"
-                className="group mt-10 inline-flex items-center gap-3 px-10 py-5 bg-primary-container text-on-primary-container font-black uppercase tracking-widest rounded-sm transition-all hover:shadow-[0_0_30px_rgba(255,170,1,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                className="group mt-8 md:mt-10 w-full sm:w-auto justify-center inline-flex items-center gap-3 px-8 sm:px-10 py-4 sm:py-5 bg-primary-container text-on-primary-container font-black uppercase tracking-widest rounded-sm transition-all hover:shadow-[0_0_30px_rgba(255,170,1,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 Contactar
                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
