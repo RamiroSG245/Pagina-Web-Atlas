@@ -14,13 +14,13 @@ export default function Button({
   onClick,
 }: ButtonProps) {
   const base =
-    'font-black uppercase tracking-widest rounded-sm transition-all'
+    'btn-press font-black uppercase tracking-widest rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'
 
   const variants = {
     primary:
-      'px-10 py-5 bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]',
+      'px-10 py-5 bg-primary-container text-on-primary-container hover:bg-primary-fixed-dim',
     outline:
-      'px-10 py-5 border border-outline-variant text-on-surface hover:bg-white/5 flex items-center gap-3',
+      'px-10 py-5 border border-outline-variant text-on-surface hover:border-primary hover:text-primary flex items-center gap-3',
   }
 
   return (

@@ -2,19 +2,20 @@ import { useRef, useState } from 'react'
 import { motion, useMotionValue, useAnimationFrame } from 'framer-motion'
 import { clients } from '../../data/clients'
 import { stats } from '../../data/stats'
-import { useStatCounter } from '../../hooks/useStatCounter'
+import RollingNumber from '../ui/RollingNumber'
 import { fadeUp, staggerContainer } from '../../lib/animations'
 
 function StatCard({ label, target }: { label: string; target: number }) {
-  const { value: count, ref } = useStatCounter(target)
   return (
     <motion.div
-      ref={ref}
       variants={fadeUp}
       className="p-4 sm:p-6 bg-surface-container border-t-2 border-primary"
     >
-      <div className="text-3xl sm:text-4xl font-headline font-bold text-on-surface mb-2">
-        +{count}
+      <div className="text-3xl sm:text-4xl font-headline font-bold text-on-surface mb-2 tabular-nums">
+        <span aria-hidden="true">
+          +<RollingNumber value={target} />
+        </span>
+        <span className="sr-only">+{target}</span>
       </div>
       <div className="text-on-surface-variant text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest font-bold">
         {label}

@@ -289,3 +289,5 @@ body {
   .btn-press:hover .btn-arrow,
   .btn-press:hover .btn-arrow-right { transform: none; }
 }
+.btn-press:disabled,
+.btn-press[aria-disabled="true"] { transform: none; }

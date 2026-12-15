@@ -1,4 +1,4 @@
-import { useStatCounter } from '../../hooks/useStatCounter'
+import RollingNumber from './RollingNumber'
 
 interface StatCounterProps {
   value: number
@@ -9,12 +9,13 @@ interface StatCounterProps {
 }
 
 export default function StatCounter({ value, label, prefix, suffix, className = '' }: StatCounterProps) {
-  const { value: current, ref } = useStatCounter(value, 1600)
-
   return (
-    <div ref={ref} className={className}>
+    <div className={className}>
       <p className="font-headline text-4xl md:text-5xl font-bold text-on-surface tracking-tighter tabular-nums">
-        <span aria-hidden="true">{prefix}{current}</span>
+        <span aria-hidden="true">
+          {prefix}
+          <RollingNumber value={value} />
+        </span>
         <span className="sr-only">{prefix}{value}</span>
         {suffix && <span className="text-primary text-xl md:text-2xl ml-1">{suffix}</span>}
       </p>
