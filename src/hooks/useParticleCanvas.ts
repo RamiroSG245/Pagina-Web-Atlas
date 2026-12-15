@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 
 const PARTICLE_COUNT = 95
+const MOBILE_PARTICLE_COUNT = 45
+const MOBILE_BREAKPOINT = 768
 const CONNECTION_DISTANCE = 150
 
 interface Particle {
@@ -49,7 +51,9 @@ export function useParticleCanvas() {
       // Only initialize particles once — never reinitialize on resize (prevents
       // iOS Safari address bar show/hide from resetting particle positions)
       if (particles.length === 0) {
-        particles = Array.from({ length: PARTICLE_COUNT }, () =>
+        const count =
+          logicalWidth < MOBILE_BREAKPOINT ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT
+        particles = Array.from({ length: count }, () =>
           createParticle(logicalWidth, logicalHeight)
         )
       }
