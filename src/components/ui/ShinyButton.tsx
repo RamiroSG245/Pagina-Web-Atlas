@@ -11,12 +11,34 @@ interface ShinyButtonProps {
   className?: string
 }
 
-/** Hover only tints the border toward the brand hue; no glow, no shine sweep. */
 const variantClasses: Record<Variant, string> = {
-  default: 'hover:border-on-surface-variant',
-  green: 'hover:border-green-500/60',
-  indigo: 'hover:border-indigo-400/60',
-  red: 'hover:border-rose-400/60',
+  default: `
+    border-white/10 hover:border-white/30
+    bg-gradient-to-tr from-black/60 to-black/40
+    hover:from-white/10 hover:to-black/40
+    hover:shadow-white/20`,
+  green: `
+    border-green-500/20 hover:border-green-500/50
+    bg-gradient-to-tr from-black/60 to-black/40
+    hover:from-green-500/10 hover:to-black/40
+    hover:shadow-green-500/30`,
+  indigo: `
+    border-indigo-500/20 hover:border-indigo-500/50
+    bg-gradient-to-tr from-black/60 to-black/40
+    hover:from-indigo-500/10 hover:to-black/40
+    hover:shadow-indigo-500/30`,
+  red: `
+    border-red-500/20 hover:border-red-500/50
+    bg-gradient-to-tr from-black/60 to-black/40
+    hover:from-red-500/10 hover:to-black/40
+    hover:shadow-red-500/30`,
+}
+
+const glowGradientClasses: Record<Variant, string> = {
+  default: 'via-white/10',
+  green: 'via-green-400/20',
+  indigo: 'via-indigo-400/20',
+  red: 'via-red-400/20',
 }
 
 export default function ShinyButton({
@@ -27,10 +49,22 @@ export default function ShinyButton({
   className = '',
 }: ShinyButtonProps) {
   const classes = clsx(
-    'btn-press inline-flex items-center justify-center p-4 rounded-sm border border-outline-variant bg-surface-container cursor-pointer',
-    'hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+    'p-4 rounded-full backdrop-blur-lg shadow-lg transition-all duration-300 ease-out cursor-pointer group relative overflow-hidden border',
+    'hover:scale-110 active:scale-95 hover:rotate-2 active:rotate-0 hover:shadow-2xl',
     variantClasses[variant],
     className
+  )
+
+  const inner = (
+    <>
+      <div
+        className={clsx(
+          'absolute inset-0 bg-gradient-to-r from-transparent to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out',
+          glowGradientClasses[variant]
+        )}
+      />
+      <div className="relative z-10">{icon}</div>
+    </>
   )
 
   if (href) {
@@ -42,14 +76,14 @@ export default function ShinyButton({
         aria-label={ariaLabel}
         className={classes}
       >
-        {icon}
+        {inner}
       </a>
     )
   }
 
   return (
-    <button type="button" aria-label={ariaLabel} className={classes}>
-      {icon}
+    <button aria-label={ariaLabel} className={classes}>
+      {inner}
     </button>
   )
 }
