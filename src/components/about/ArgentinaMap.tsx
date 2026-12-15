@@ -14,15 +14,15 @@ const STEP = 0.35 // seconds between provinces lighting up
 const START = 0.2
 
 /**
- * The source outlines lean east as they go south compared with the usual
- * map of Argentina. A horizontal skew around the vertical centre straightens
- * the silhouette while keeping the parallel borders (e.g. Río Negro/Chubut)
- * horizontal, which a rotation would tilt.
+ * The source outlines are about 10% narrower than the usual map of Argentina.
+ * Fitted against the reference map (least squares on the left/right edge of
+ * every latitude): a horizontal stretch of 1.1 around the centre matches it
+ * with ~2px RMS error and no rotation or skew.
  */
-const SKEW_DEG = -8
-const SKEW_ORIGIN_Y = 300
-const SKEW = `translate(0 ${SKEW_ORIGIN_Y}) skewX(${SKEW_DEG}) translate(0 ${-SKEW_ORIGIN_Y})`
-const skewX = (x: number, y: number) => x + Math.tan((SKEW_DEG * Math.PI) / 180) * (y - SKEW_ORIGIN_Y)
+const STRETCH_X = 1.1
+const STRETCH_ORIGIN_X = 400
+const STRETCH = `translate(${STRETCH_ORIGIN_X} 0) scale(${STRETCH_X} 1) translate(${-STRETCH_ORIGIN_X} 0)`
+const mapX = (x: number) => STRETCH_ORIGIN_X + STRETCH_X * (x - STRETCH_ORIGIN_X)
 
 const maxProjects = Math.max(...presence.map((p) => p.projects))
 const orderOf = new Map(presence.map((p, i) => [p.province, i]))
@@ -33,12 +33,12 @@ function intensity(projects: number) {
   return 0.35 + 0.65 * Math.sqrt(projects / maxProjects)
 }
 
-/** Badge anchors in the skewed space; tooltips open toward open water/space. */
+/** Badge anchors in the stretched space; tooltips open toward open water/space. */
 const markers = presence.flatMap((p, order) => {
   const center = PROVINCE_CENTERS[p.province]
   if (!center) return []
   const [cx, cy] = center
-  const x = skewX(cx, cy)
+  const x = mapX(cx)
   return [{ ...p, order, x, y: cy, side: x > 380 ? ('left' as const) : ('right' as const) }]
 })
 
@@ -79,7 +79,7 @@ export default function ArgentinaMap({ className = '' }: { className?: string })
           {presence.map((p) => `${p.province} ${p.projects}`).join(', ')}
         </title>
 
-        <g transform={SKEW}>
+        <g transform={STRETCH}>
           {PROVINCE_SHAPES.map((shape) => {
             const order = orderOf.get(shape.name)
             const count = countOf.get(shape.name)

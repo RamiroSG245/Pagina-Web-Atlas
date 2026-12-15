@@ -12,7 +12,7 @@ export interface ProvinceShape {
   transform?: string
 }
 
-export const ARGENTINA_VIEWBOX = "-140 -640 1080 1880"
+export const ARGENTINA_VIEWBOX = "-50 -640 900 1880"
 
 /** Label/dot anchor per province, in viewBox coordinates. */
 export const PROVINCE_CENTERS: Record<string, [number, number]> = {"Salta": [232, -497], "Buenos Aires": [483, 223], "Neuquén": [75, 327], "Chubut": [171, 620], "Santa Cruz": [141, 908]}
