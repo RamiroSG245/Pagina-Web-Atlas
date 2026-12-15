@@ -28,11 +28,11 @@ const socialLinks = [
 ]
 
 const navLinks = [
-  { text: 'Inicio', href: '#inicio' },
-  { text: 'Nosotros', href: '#nosotros' },
-  { text: 'Servicios', href: '#servicios' },
-  { text: 'Proyectos', href: '#proyectos' },
-  { text: 'Contacto', href: '#contacto' },
+  { text: 'Inicio', href: '/#inicio' },
+  { text: 'Nosotros', href: '/#nosotros' },
+  { text: 'Servicios', href: '/#servicios' },
+  { text: 'Proyectos', href: '/#proyectos' },
+  { text: 'Contacto', href: '/#contacto' },
 ]
 
 const contactInfo = [
@@ -96,7 +96,7 @@ export default function Footer() {
               {services.map(({ title }) => (
                 <li key={title}>
                   <a
-                    href="#servicios"
+                    href="/#servicios"
                     className="text-on-surface-variant hover:text-primary transition-colors"
                   >
                     {title}
@@ -115,7 +115,7 @@ export default function Footer() {
               {contactInfo.map(({ icon: Icon, text, isAddress }) => (
                 <li key={text}>
                   <a
-                    href="#contacto"
+                    href="/#contacto"
                     className="flex items-start justify-center gap-1 md:justify-start"
                   >
                     <Icon className="text-primary size-4 mt-0.5 shrink-0" />

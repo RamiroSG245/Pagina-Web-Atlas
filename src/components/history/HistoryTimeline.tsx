@@ -1,0 +1,126 @@
+import { useRef } from 'react'
+import { motion, useScroll, useSpring } from 'framer-motion'
+import { MapPin } from 'lucide-react'
+import { clientLogos, type HistoryProject, type YearGroup } from '../../data/history'
+import { fadeUp } from '../../lib/animations'
+
+function ProjectCard({ project }: { project: HistoryProject }) {
+  const logo = clientLogos[project.client]
+
+  return (
+    <motion.article
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: '-40px' }}
+      className={`relative bg-surface-container-low border border-outline-variant/20 rounded-lg p-6 transition-colors hover:border-primary/40 ${
+        project.featured ? 'border-t-2 border-t-primary' : ''
+      }`}
+    >
+      <header className="flex items-center gap-4 mb-4">
+        <div className="h-12 w-20 shrink-0 rounded-md bg-surface-container-high flex items-center justify-center p-2">
+          {logo ? (
+            <img src={logo} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+          ) : (
+            <span className="text-xs font-black text-on-surface">{project.client.slice(0, 3)}</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold text-on-surface truncate">{project.client}</p>
+          <p className="text-xs uppercase tracking-wider text-on-surface-variant truncate">
+            {project.specialty}
+          </p>
+        </div>
+        {project.featured && (
+          <span className="shrink-0 text-[0.7rem] font-bold uppercase tracking-widest text-on-primary-container bg-primary px-2 py-1 rounded-sm">
+            Destacado
+          </span>
+        )}
+      </header>
+
+      <h3 className="font-headline text-lg font-bold text-on-surface leading-snug">
+        {project.title}
+        {project.yearLabel && (
+          <span className="ml-2 text-sm font-bold text-secondary tabular-nums">{project.yearLabel}</span>
+        )}
+      </h3>
+      <p className="mt-2 text-on-surface-variant">{project.summary}</p>
+
+      <p className="mt-4 flex items-start gap-1.5 text-sm text-on-surface-variant">
+        <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+        <span>
+          {project.location}
+          {project.endClient && <> · Cliente final: {project.endClient}</>}
+        </span>
+      </p>
+
+      {(project.scope.length > 0 || project.tech.length > 0) && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Alcance y tecnologías">
+          {project.scope.map((s) => (
+            <li key={s} className="text-xs px-2.5 py-1 rounded-sm bg-primary/10 text-secondary">
+              {s}
+            </li>
+          ))}
+          {project.tech.map((t) => (
+            <li
+              key={t}
+              className="text-xs px-2.5 py-1 rounded-sm bg-surface-container-high text-on-surface-variant"
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+    </motion.article>
+  )
+}
+
+export default function HistoryTimeline({ groups }: { groups: YearGroup[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 30%', 'end 70%'] })
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+
+  return (
+    <div ref={ref} className="relative">
+      {/* Track + scroll progress beam */}
+      <div
+        aria-hidden="true"
+        className="absolute left-[11px] md:left-[15px] top-2 bottom-0 w-[2px] bg-outline-variant/30 overflow-hidden"
+      >
+        <motion.div
+          style={{ scaleY: progress }}
+          className="h-full w-full origin-top bg-gradient-to-b from-primary via-primary to-secondary/40"
+        />
+      </div>
+
+      {groups.map(({ year, projects }) => (
+        <section key={year} aria-labelledby={`year-${year}`} className="relative flex flex-col md:flex-row gap-6 md:gap-10 pb-20 last:pb-0">
+          <div className="md:w-56 shrink-0">
+            <div className="md:sticky md:top-28 flex items-center gap-5">
+              <span
+                aria-hidden="true"
+                className="relative z-10 h-6 w-6 md:h-8 md:w-8 shrink-0 rounded-full bg-surface border-2 border-primary flex items-center justify-center"
+              >
+                <span className="h-2 w-2 md:h-3 md:w-3 rounded-full bg-primary" />
+              </span>
+              <div>
+                <h2 id={`year-${year}`} className="font-headline text-4xl md:text-5xl font-bold text-on-surface tracking-tighter tabular-nums">
+                  {year}
+                </h2>
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  {projects.length} {projects.length === 1 ? 'proyecto' : 'proyectos'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1 pl-11 md:pl-0 grid grid-cols-1 xl:grid-cols-2 gap-5 content-start">
+            {projects.map((project) => (
+              <ProjectCard key={`${project.client}-${project.title}-${project.year}`} project={project} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
