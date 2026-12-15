@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { MapPin } from 'lucide-react'
+import { ChevronDown, MapPin } from 'lucide-react'
 import { clientLogos, type HistoryProject, type YearGroup } from '../../data/history'
 import { fadeUp } from '../../lib/animations'
 
@@ -18,9 +18,9 @@ function ProjectCard({ project }: { project: HistoryProject }) {
       }`}
     >
       <header className="flex items-center gap-4 mb-4">
-        <div className="h-12 w-20 shrink-0 rounded-md bg-surface-container-high flex items-center justify-center p-2">
+        <div className="h-12 w-24 sm:h-14 sm:w-28 shrink-0 rounded-md bg-surface-container-high flex items-center justify-center px-2 py-1.5 sm:px-2.5 sm:py-2">
           {logo ? (
-            <img src={logo} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            <img src={logo} alt="" loading="lazy" className="h-full w-full object-contain" />
           ) : (
             <span className="text-xs font-black text-on-surface">{project.client.slice(0, 3)}</span>
           )}
@@ -75,7 +75,64 @@ function ProjectCard({ project }: { project: HistoryProject }) {
   )
 }
 
-export default function HistoryTimeline({ groups }: { groups: YearGroup[] }) {
+/** Projects shown per year before expanding, when the year has fewer featured ones. */
+const MIN_VISIBLE = 2
+
+function YearProjects({
+  year,
+  projects,
+  collapsible,
+}: {
+  year: number
+  projects: HistoryProject[]
+  collapsible: boolean
+}) {
+  const [expanded, setExpanded] = useState(false)
+  // Featured projects lead each year (see groupByYear).
+  const featuredCount = projects.filter((p) => p.featured).length
+  const visibleCount = collapsible
+    ? Math.max(featuredCount, Math.min(MIN_VISIBLE, projects.length))
+    : projects.length
+  const hiddenCount = projects.length - visibleCount
+  const shown = expanded ? projects : projects.slice(0, visibleCount)
+  const listId = `year-${year}-projects`
+
+  return (
+    <div className="flex-1 min-w-0 pl-11 md:pl-0">
+      <div id={listId} className="grid grid-cols-1 xl:grid-cols-2 gap-5 content-start">
+        {shown.map((project) => (
+          <ProjectCard key={`${project.client}-${project.title}-${project.year}`} project={project} />
+        ))}
+      </div>
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm border border-dashed border-outline-variant/50 text-sm font-bold text-on-surface-variant hover:text-primary hover:border-primary/50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {expanded
+            ? `Ocultar los proyectos adicionales de ${year}`
+            : `Ver ${hiddenCount === 1 ? 'el proyecto adicional' : `los ${hiddenCount} proyectos adicionales`} de ${year}`}
+          <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * `collapsible`: show only each year's featured projects (at least two) behind a
+ * "ver más" button. Pass false when a filter is active so every match is visible.
+ */
+export default function HistoryTimeline({
+  groups,
+  collapsible = true,
+}: {
+  groups: YearGroup[]
+  collapsible?: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 30%', 'end 70%'] })
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
@@ -114,11 +171,7 @@ export default function HistoryTimeline({ groups }: { groups: YearGroup[] }) {
             </div>
           </div>
 
-          <div className="flex-1 pl-11 md:pl-0 grid grid-cols-1 xl:grid-cols-2 gap-5 content-start">
-            {projects.map((project) => (
-              <ProjectCard key={`${project.client}-${project.title}-${project.year}`} project={project} />
-            ))}
-          </div>
+          <YearProjects year={year} projects={projects} collapsible={collapsible} />
         </section>
       ))}
     </div>

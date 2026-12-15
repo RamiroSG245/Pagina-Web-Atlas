@@ -123,7 +123,7 @@ export default function History() {
               ))}
             </div>
 
-            <HistoryTimeline key={filter} groups={groups} />
+            <HistoryTimeline key={filter} groups={groups} collapsible={filter === 'all'} />
           </div>
         </section>
 
