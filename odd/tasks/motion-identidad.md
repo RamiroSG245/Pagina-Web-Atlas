@@ -15,14 +15,16 @@ Branch: feat/motion-identidad · Delivery: ask-on-risk · Test runner: none (ver
 - Constraint (user preference): keep the mobile layout of Hero and "Nuestra Identidad" (About collage stays 2 columns on mobile; hero buttons full width).
 
 ## Tasks
-- T1 S1,S2,S7(shared class) — inline — done
-- T2 S3,S7(hero buttons) — delegated writer A (parallel unit)
-- T3 S5 — delegated writer B (parallel unit)
-- T4 S4,S7,S8 — delegated writer C (parallel unit)
-- T5 S6 — pending: needs an Argentina provinces SVG (download needs user permission)
-- T6 S9 + browser verification — inline, at the end
+- T1 S1,S2,S7(shared class) — inline — done (c77ce04)
+- T2 S3,S7(hero buttons) — delegated writer A — done (3c024dd)
+- T3 S5 — delegated writer B — done (b300963)
+- T4 S4,S7,S8 — delegated writer C — done (1f6a10a); S8 copy truthful only once the real /api/contact lands
+- T5 S6 — inline — done (62b761f); map: Wikimedia "Argentina Blank Map.svg" CC BY-SA 3.0
+- T6 S9 + browser verification — desktop 1512px verified; mobile (375px) NOT verified (window resize unavailable)
 
 ## Log
 - L1 (2026-12-15) User: "quiero mejorar todo lo que denote que es UI predeterminado de AI en mi web. Agregar motion graphics donde se pueda y micro interacciones y mejorar la calidad de la web para una mejor impresión del espectador."
 - L2 (2026-12-15) User approved motion criteria 1–7, asked to run with subagents, gave map data (image) and the numbers in S1.
 - L3 Route: T2–T4 are independent units with disjoint files, launched in parallel (writer trigger a).
+- L4 Writer C found main's contact form is fake (setTimeout); the real Resend endpoint lives in unmerged branch fix/formulario-contacto (7b03630). Needs user decision.
+- L5 Browser check (desktop): HMI, process line, scroll-spy, odometer counters, map all render. Fixed: Material Symbols subset lacked lock/check/error (lock rendered as text "LOCK").
