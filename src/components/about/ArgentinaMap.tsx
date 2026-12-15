@@ -72,12 +72,10 @@ export default function ArgentinaMap({ className = '' }: { className?: string })
         preserveAspectRatio="xMidYMid meet"
         className="w-full h-full overflow-visible"
         role="group"
-        aria-labelledby="presence-map-title"
+        aria-label={`Mapa de Argentina con proyectos por provincia: ${presence
+          .map((p) => `${p.province} ${p.projects}`)
+          .join(', ')}`}
       >
-        <title id="presence-map-title">
-          Mapa de Argentina con proyectos por provincia:{' '}
-          {presence.map((p) => `${p.province} ${p.projects}`).join(', ')}
-        </title>
 
         <g transform={STRETCH}>
           {PROVINCE_SHAPES.map((shape) => {
