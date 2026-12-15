@@ -14,9 +14,10 @@ export default function Home() {
       <NavBar />
       <main>
         <HeroSection />
+        <ClientsSection />
         <ServicesSection />
         <ProjectsSection />
-        <TrajectorySection />        <ClientsSection />
+        <TrajectorySection />
         <AboutSection />
         <ContactSection />
       </main>

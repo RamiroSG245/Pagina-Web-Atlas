@@ -10,16 +10,3 @@ export const companyStats = {
   trajectoryYears: 8,
   provinces: 5,
 } as const
-
-export interface Stat {
-  value: number
-  label: string
-}
-
-export const stats: Stat[] = [
-  { value: companyStats.clients, label: 'Clientes' },
-  { value: companyStats.projects, label: 'Proyectos' },
-  { value: companyStats.services, label: 'Servicios' },
-  { value: companyStats.experienceYears, label: 'Años de experiencia' },
-  { value: companyStats.trajectoryYears, label: 'Años de Trayectoria' },
-]
