@@ -79,21 +79,21 @@ export default function HeroSection() {
             </span> de procesos para la industria energética
           </motion.p>
 
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-start">
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-start w-full max-w-xs sm:max-w-none">
             <a
               href="#contacto"
               onClick={(e) => { e.preventDefault(); scrollToSection('#contacto') }}
-              className="text-center font-black uppercase tracking-widest rounded-sm transition-all px-6 py-4 sm:px-10 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
+              className="text-center font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3.5 sm:px-10 sm:py-5 text-sm sm:text-base leading-6 border border-primary-container bg-primary-container text-on-primary-container hover:shadow-[0_0_30px_rgba(255,170,1,0.4)]"
             >
               Comenzar Proyecto
             </a>
             <a
               href="#proyectos"
               onClick={(e) => { e.preventDefault(); scrollToSection('#proyectos') }}
-              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-4 sm:px-10 sm:py-5 text-sm sm:text-base border border-outline-variant text-on-surface hover:bg-white/5 flex items-center justify-center gap-3"
+              className="font-black uppercase tracking-widest rounded-sm transition-all px-6 py-3.5 sm:px-10 sm:py-5 text-sm sm:text-base leading-6 border border-outline-variant text-on-surface hover:bg-white/5 flex items-center justify-center gap-3"
             >
               Portafolio{' '}
-              <span className="material-symbols-outlined text-xl">
+              <span className="material-symbols-outlined text-xl leading-6">
                 arrow_outward
               </span>
             </a>
