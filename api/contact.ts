@@ -72,7 +72,7 @@ async function handle(request: Request): Promise<Response> {
     mensaje,
     '',
     '--',
-    'Enviado desde el formulario de contacto de atlas-tecnologias.com',
+    'Enviado desde el formulario de contacto de www.atlas-tec.com',
   ].join('\n')
 
   const res = await fetch('https://api.resend.com/emails', {
