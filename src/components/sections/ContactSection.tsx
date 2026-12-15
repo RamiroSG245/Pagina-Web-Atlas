@@ -15,6 +15,7 @@ const schema = z.object({
   email: z.string().min(1, 'El email es requerido').email('Email inválido'),
   empresa: z.string().min(2, 'Ingresá el nombre de tu empresa'),
   mensaje: z.string().min(10, 'El mensaje debe tener al menos 10 caracteres'),
+  website: z.string().optional(),
 })
 
 type ContactFormData = z.infer<typeof schema>
@@ -40,7 +41,7 @@ function FieldError({ message }: { message?: string }) {
 
 export default function ContactSection() {
   const [success, setSuccess] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [sendError, setSendError] = useState(false)
 
   const {
     register,
@@ -51,22 +52,25 @@ export default function ContactSection() {
     resolver: zodResolver(schema),
   })
 
-  const onSubmit = async (_data: ContactFormData) => {
-    setSubmitError(null)
+  const onSubmit = async (data: ContactFormData) => {
+    setSendError(false)
     try {
-      await new Promise((r) => setTimeout(r, 800))
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setSuccess(true)
     } catch {
-      setSubmitError(
-        'No pudimos enviar tu mensaje. Revisá tu conexión e intentá de nuevo, o escribinos por WhatsApp.'
-      )
+      setSendError(true)
     }
   }
 
   const startOver = () => {
     reset()
     setSuccess(false)
-    setSubmitError(null)
+    setSendError(false)
   }
 
   const status: SubmitStatus = success ? 'sent' : isSubmitting ? 'sending' : 'idle'
@@ -219,6 +223,11 @@ export default function ContactSection() {
                   <FieldError message={errors.mensaje?.message} />
                 </div>
 
+                {/* Honeypot: hidden from people and assistive tech, bots tend to fill it */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input {...register('website')} id="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
               </fieldset>
 
               <div className="mt-5 sm:mt-6">
@@ -226,12 +235,18 @@ export default function ContactSection() {
               </div>
 
               <div aria-live="polite" className="mt-4">
-                {submitError && (
+                {sendError && (
                   <p role="alert" className="flex items-start gap-2 text-sm text-error">
                     <span className="material-symbols-outlined text-lg leading-5" aria-hidden="true">
                       error
                     </span>
-                    {submitError}
+                    <span>
+                      No pudimos enviar tu mensaje. Intentá de nuevo o escribinos a{' '}
+                      <a href="mailto:jorge.segovia@atlas-tecnologias.com" className="underline underline-offset-2">
+                        jorge.segovia@atlas-tecnologias.com
+                      </a>
+                      .
+                    </span>
                   </p>
                 )}
                 {success && (
