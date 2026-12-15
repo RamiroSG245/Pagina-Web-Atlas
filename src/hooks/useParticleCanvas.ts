@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 
-const PARTICLE_COUNT = 60
+const PARTICLE_COUNT = 95
 const CONNECTION_DISTANCE = 150
 
 interface Particle {

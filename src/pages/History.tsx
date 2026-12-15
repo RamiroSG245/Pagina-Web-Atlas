@@ -6,10 +6,10 @@ import Footer from '../components/layout/Footer'
 import GridBeamBackground from '../components/history/GridBeamBackground'
 import HistoryTimeline from '../components/history/HistoryTimeline'
 import StatCounter from '../components/ui/StatCounter'
+import { companyStats } from '../data/stats'
 import {
   groupByYear,
   historyProjects,
-  historyStats,
   specialties,
   type HistoryProject,
   type Specialty,
@@ -175,10 +175,10 @@ export default function History() {
               variants={fadeUp}
               className="mt-12 md:mt-16 pt-8 md:pt-10 border-t border-outline-variant/30 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8"
             >
-              <StatCounter value={historyStats.projects} label="Proyectos ejecutados" />
-              <StatCounter value={historyStats.clients} label="Clientes" />
-              <StatCounter value={historyStats.years} suffix="años" label="De trayectoria" />
-              <StatCounter value={historyStats.provinces} label="Provincias" />
+              <StatCounter value={companyStats.projects} prefix="+" label="Proyectos ejecutados" />
+              <StatCounter value={companyStats.clients} prefix="+" label="Clientes" />
+              <StatCounter value={companyStats.trajectoryYears} prefix="+" suffix="años" label="De trayectoria" />
+              <StatCounter value={companyStats.provinces} label="Provincias" />
             </motion.div>
           </motion.div>
         </section>

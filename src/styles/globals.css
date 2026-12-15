@@ -261,3 +261,33 @@ body {
     animation: none;
   }
 }
+
+/* ── Button micro-interaction (shared) ──
+   Industrial press: no glow. Lifts 1px on hover, sinks 1px on press,
+   and any child with .btn-arrow nudges toward its direction. */
+.btn-press {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.btn-press:hover { transform: translateY(-1px); }
+.btn-press:active { transform: translateY(1px); transition-duration: 60ms; }
+.btn-press .btn-arrow {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-press:hover .btn-arrow { transform: translate(3px, -3px); }
+.btn-press:hover .btn-arrow-right { transform: translateX(4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-press,
+  .btn-press .btn-arrow { transition: none; }
+  .btn-press:hover,
+  .btn-press:active,
+  .btn-press:hover .btn-arrow,
+  .btn-press:hover .btn-arrow-right { transform: none; }
+}
+.btn-press:disabled,
+.btn-press[aria-disabled="true"] { transform: none; }

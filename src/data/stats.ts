@@ -1,4 +1,15 @@
-import { historyStats } from './history'
+/**
+ * Company-wide headline figures. Single source of truth: every section that
+ * shows these numbers must read them from here, never hardcode them.
+ */
+export const companyStats = {
+  clients: 20,
+  projects: 69,
+  services: 15,
+  experienceYears: 20,
+  trajectoryYears: 8,
+  provinces: 5,
+} as const
 
 export interface Stat {
   value: number
@@ -6,9 +17,9 @@ export interface Stat {
 }
 
 export const stats: Stat[] = [
-  { value: historyStats.clients, label: 'Clientes' },
-  { value: historyStats.projects, label: 'Proyectos' },
-  { value: 15, label: 'Servicios' },
-  { value: 20, label: 'Años de experiencia' },
-  { value: historyStats.years, label: 'Años de Trayectoria' },
+  { value: companyStats.clients, label: 'Clientes' },
+  { value: companyStats.projects, label: 'Proyectos' },
+  { value: companyStats.services, label: 'Servicios' },
+  { value: companyStats.experienceYears, label: 'Años de experiencia' },
+  { value: companyStats.trajectoryYears, label: 'Años de Trayectoria' },
 ]
