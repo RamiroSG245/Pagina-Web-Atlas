@@ -24,3 +24,6 @@ Thumbs.db
 
 # Vite
 *.local
+
+# Agent tooling (skill registry cache)
+.atl/
