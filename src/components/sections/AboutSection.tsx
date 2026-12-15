@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
 import SectionLabel from '../ui/SectionLabel'
+import ArgentinaMap from '../about/ArgentinaMap'
+import { companyStats } from '../../data/stats'
 import { fadeUp, slideFromLeft, slideFromRight, staggerContainer } from '../../lib/animations'
 
 const reasons = [
@@ -58,17 +60,10 @@ export default function AboutSection() {
                   map
                 </span>
                 <div className="text-on-surface font-bold mt-2">
-                  Presencia en toda la Patagonia
+                  Proyectos en {companyStats.provinces} provincias
                 </div>
               </div>
-              <img
-                src="/images/about/ComodoroRivadavia.png"
-                alt="Vista de Comodoro Rivadavia, Patagonia"
-                loading="lazy"
-                width="400"
-                height="256"
-                className="w-full h-80 md:h-102 object-cover rounded-lg"
-              />
+              <ArgentinaMap className="w-full h-80 md:h-102" />
             </div>
           </div>
         </motion.div>
