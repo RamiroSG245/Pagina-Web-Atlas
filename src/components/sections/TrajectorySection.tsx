@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import StatCounter from '../ui/StatCounter'
-import { groupByYear, historyProjects, historyStats } from '../../data/history'
+import { groupByYear, historyProjects } from '../../data/history'
+import { companyStats } from '../../data/stats'
 import { fadeUp, staggerContainer } from '../../lib/animations'
 
 const years = groupByYear(historyProjects).reverse()
@@ -42,10 +43,10 @@ export default function TrajectorySection() {
           </div>
 
           <motion.div variants={fadeUp} className="grid grid-cols-2 gap-6 sm:gap-8">
-            <StatCounter value={historyStats.projects} label="Proyectos ejecutados" />
-            <StatCounter value={historyStats.clients} label="Clientes" />
-            <StatCounter value={historyStats.years} suffix="años" label="De trayectoria" />
-            <StatCounter value={historyStats.provinces} label="Provincias" />
+            <StatCounter value={companyStats.projects} prefix="+" label="Proyectos ejecutados" />
+            <StatCounter value={companyStats.clients} prefix="+" label="Clientes" />
+            <StatCounter value={companyStats.trajectoryYears} prefix="+" suffix="años" label="De trayectoria" />
+            <StatCounter value={companyStats.provinces} label="Provincias" />
           </motion.div>
         </motion.div>
 
@@ -97,7 +98,7 @@ export default function TrajectorySection() {
         >
           <Link
             to="/historial"
-            className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 sm:px-10 py-4 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container font-black uppercase tracking-wider sm:tracking-widest rounded-sm transition-all hover:shadow-[0_0_30px_rgba(255,170,1,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 sm:px-10 py-4 sm:py-5 text-sm sm:text-base bg-primary-container text-on-primary-container font-black uppercase tracking-wider sm:tracking-widest rounded-sm btn-press focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             Ver historial completo
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />

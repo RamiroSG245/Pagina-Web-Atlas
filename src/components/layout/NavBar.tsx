@@ -58,10 +58,26 @@ function handleNavClick(
 export default function NavBar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
   const { scrollY } = useScroll()
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     setScrolled(y > 30)
+
+    // Scroll-spy: the active item is the nav section closest above 40% of the
+    // viewport. Nav order differs from page order, so compare positions.
+    // Sections outside the nav keep the previous item highlighted.
+    const probe = y + window.innerHeight * 0.4
+    let next = 0
+    let bestTop = -Infinity
+    desktopNavItems.forEach((item, index) => {
+      const el = document.getElementById(item.id)
+      if (el && el.offsetTop <= probe && el.offsetTop > bestTop) {
+        bestTop = el.offsetTop
+        next = index
+      }
+    })
+    setActiveIndex(next)
   })
 
   return (
@@ -91,6 +107,7 @@ export default function NavBar() {
         {/* Desktop nav — LimelightNav */}
         <div className="hidden md:flex flex-1 h-full ml-0">
           <LimelightNav
+            activeIndex={activeIndex}
             items={desktopNavItems.map((item) => ({
               id: item.id,
               icon: item.icon,

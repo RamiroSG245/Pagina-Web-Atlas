@@ -7,7 +7,7 @@ const reasons = [
     number: '01',
     title: 'Experiencia en Oil & Gas',
     description:
-      'Décadas de trayectoria resolviendo desafíos técnicos en los sectores más críticos de la industria.',
+      'Más de 20 años de experiencia resolviendo desafíos técnicos en los sectores más críticos de la industria.',
   },
   {
     number: '02',
