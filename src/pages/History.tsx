@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, MotionConfig } from 'framer-motion'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, Download, X } from 'lucide-react'
 import Footer from '../components/layout/Footer'
+import GridBeamBackground from '../components/history/GridBeamBackground'
 import HistoryTimeline from '../components/history/HistoryTimeline'
 import StatCounter from '../components/ui/StatCounter'
 import {
@@ -10,14 +11,71 @@ import {
   historyProjects,
   historyStats,
   specialties,
+  type HistoryProject,
   type Specialty,
 } from '../data/history'
-import { fadeUp, heroStagger } from '../lib/animations'
+import { fadeUp, heroStagger, microTransition } from '../lib/animations'
 
-type Filter = Specialty | 'all'
+type Filter =
+  | { kind: 'all' }
+  | { kind: 'specialty'; value: Specialty }
+  | { kind: 'tech'; value: string }
+  | { kind: 'client'; value: string }
+
+const ALL: Filter = { kind: 'all' }
+
+function matches(p: HistoryProject, f: Filter) {
+  switch (f.kind) {
+    case 'all':
+      return true
+    case 'specialty':
+      return p.specialty === f.value
+    case 'tech':
+      return p.tech.includes(f.value)
+    case 'client':
+      return p.client === f.value
+  }
+}
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <motion.button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      whileTap={{ scale: 0.97 }}
+      transition={microTransition}
+      className={`relative shrink-0 whitespace-nowrap px-4 py-2.5 rounded-sm text-sm font-bold border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        active
+          ? 'border-primary text-on-primary-container'
+          : 'border-white/10 text-on-surface-variant hover:text-on-surface hover:border-white/25'
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="history-filter-active"
+          transition={microTransition}
+          className="absolute inset-0 rounded-[1px] bg-primary"
+          aria-hidden="true"
+        />
+      )}
+      <span className="relative inline-flex items-center gap-1.5">{children}</span>
+    </motion.button>
+  )
+}
 
 export default function History() {
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>(ALL)
+  const filtersRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -28,13 +86,21 @@ export default function History() {
     }
   }, [])
 
-  const groups = useMemo(
-    () =>
-      groupByYear(
-        filter === 'all' ? historyProjects : historyProjects.filter((p) => p.specialty === filter),
-      ),
-    [filter],
-  )
+  const groups = useMemo(() => groupByYear(historyProjects.filter((p) => matches(p, filter))), [filter])
+  const matchCount = useMemo(() => groups.reduce((n, g) => n + g.projects.length, 0), [groups])
+
+  /** Filters from inside the timeline jump back to the filter bar so the result is visible. */
+  const applyFromCard = (next: Filter) => {
+    const same = filter.kind === next.kind && 'value' in filter && 'value' in next && filter.value === next.value
+    setFilter(same ? ALL : next)
+    filtersRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  const actions = {
+    activeTech: filter.kind === 'tech' ? filter.value : undefined,
+    onTechSelect: (tech: string) => applyFromCard({ kind: 'tech', value: tech }),
+    onClientSelect: (client: string) => applyFromCard({ kind: 'client', value: client }),
+  }
 
   const counts = useMemo(() => {
     const map = new Map<Specialty, number>()
@@ -42,15 +108,8 @@ export default function History() {
     return map
   }, [])
 
-  const chip = (active: boolean) =>
-    `shrink-0 whitespace-nowrap px-4 py-2.5 rounded-sm text-sm font-bold border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-      active
-        ? 'bg-primary text-on-primary-container border-primary'
-        : 'border-outline-variant/40 text-on-surface-variant hover:text-on-surface hover:border-primary/50'
-    }`
-
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <header className="fixed top-0 w-full z-50 h-20 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/10">
         <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between gap-6">
           <Link to="/" aria-label="ATLAS Tecnologías, volver al inicio" className="hover:opacity-80 transition-opacity">
@@ -70,7 +129,10 @@ export default function History() {
       <main>
         {/* Hero */}
         <section className="relative pt-32 md:pt-44 pb-16 md:pb-24 overflow-hidden">
-          <div className="absolute inset-0 micro-grid opacity-40 pointer-events-none" aria-hidden="true" />
+          {/* Hero-only background: fades out before the filters and timeline. */}
+          <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]">
+            <GridBeamBackground />
+          </div>
           <div className="absolute -top-40 right-0 h-96 w-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" aria-hidden="true" />
 
           <motion.div
@@ -97,6 +159,17 @@ export default function History() {
               marcha y servicios de campo, ejecutados para las principales operadoras y empresas de
               servicios de la Patagonia.
             </motion.p>
+            <motion.div variants={fadeUp} className="mt-8">
+              <a
+                href="/docs/atlas-tecnologias-historial-de-proyectos-2019-2026.pdf"
+                download
+                className="group w-full sm:w-auto justify-center inline-flex items-center gap-3 px-8 py-4 border border-primary text-primary font-black uppercase tracking-widest text-sm rounded-sm transition-colors hover:bg-primary hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
+                <Download className="w-5 h-5 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+                Descargar historial completo
+                <span className="font-bold opacity-70 normal-case tracking-normal">(PDF, 1,8 MB)</span>
+              </a>
+            </motion.div>
 
             <motion.div
               variants={fadeUp}
@@ -113,18 +186,39 @@ export default function History() {
         {/* Filters + timeline */}
         <section className="relative pb-20 md:pb-32" aria-label="Línea de tiempo de proyectos">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <div role="group" aria-label="Filtrar por especialidad" className="-mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-12 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap md:mb-16">
-              <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
-                Todos <span className="opacity-70">{historyProjects.length}</span>
-              </button>
-              {specialties.map((s) => (
-                <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)} className={chip(filter === s)}>
-                  {s} <span className="opacity-70">{counts.get(s) ?? 0}</span>
-                </button>
-              ))}
+            <div ref={filtersRef} className="scroll-mt-24 mb-12 md:mb-16">
+              <div role="group" aria-label="Filtrar proyectos" className="-mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
+                <FilterChip active={filter.kind === 'all'} onClick={() => setFilter(ALL)}>
+                  Todos <span className="opacity-70">{historyProjects.length}</span>
+                </FilterChip>
+                {(filter.kind === 'tech' || filter.kind === 'client') && (
+                  <FilterChip active onClick={() => setFilter(ALL)}>
+                    <span className="font-mono text-xs uppercase tracking-wider opacity-80">
+                      {filter.kind === 'tech' ? 'Plataforma' : 'Cliente'}
+                    </span>
+                    {filter.value} <span className="opacity-70">{matchCount}</span>
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="sr-only">(quitar filtro)</span>
+                  </FilterChip>
+                )}
+                {specialties.map((s) => (
+                  <FilterChip
+                    key={s}
+                    active={filter.kind === 'specialty' && filter.value === s}
+                    onClick={() => setFilter({ kind: 'specialty', value: s })}
+                  >
+                    {s} <span className="opacity-70">{counts.get(s) ?? 0}</span>
+                  </FilterChip>
+                ))}
+              </div>
+              <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-on-surface-variant/70" aria-live="polite">
+                {matchCount} {matchCount === 1 ? 'proyecto' : 'proyectos'} · Tocá una tecnología o un cliente para filtrar
+              </p>
             </div>
 
-            <HistoryTimeline key={filter} groups={groups} collapsible={filter === 'all'} />
+            <HistoryTimeline
+              key={filter.kind === 'all' ? 'all' : `${filter.kind}:${filter.value}`}
+              groups={groups} collapsible={filter.kind === 'all'} actions={actions} />
           </div>
         </section>
 
@@ -156,6 +250,6 @@ export default function History() {
       </main>
 
       <Footer />
-    </MotionConfig>
+    </>
   )
 }

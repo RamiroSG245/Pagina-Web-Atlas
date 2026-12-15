@@ -1,7 +1,53 @@
+import { useRef, type PointerEvent } from 'react'
 import { motion } from 'framer-motion'
-import { projects } from '../../data/projects'
+import { projects, type Project } from '../../data/projects'
 import { usePrecisionGrid } from '../../hooks/usePrecisionGrid'
 import { fadeUp, fadeIn, staggerContainer } from '../../lib/animations'
+
+function ProjectImage({ project, className = '' }: { project: Project; className?: string }) {
+  return (
+    <div className={`aspect-[4/3.2] overflow-hidden ${className}`}>
+      <div
+        role="img"
+        aria-label={project.alt}
+        className="w-full h-full opacity-60 transition-[background-size,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [background-size:100%] group-hover:[background-size:108%] group-hover:opacity-75"
+        style={{
+          backgroundImage: `url(${project.image})`,
+          backgroundPosition: project.imagePosition ?? 'center',
+        }}
+      />
+    </div>
+  )
+}
+
+/** Quiet card whose 1px border lights up under the cursor (spotlight). */
+function SpotlightProjectCard({ project }: { project: Project }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const el = ref.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--x', `${e.clientX - r.left}px`)
+    el.style.setProperty('--y', `${e.clientY - r.top}px`)
+  }
+  return (
+    <div ref={ref} onPointerMove={onMove} className="group relative h-full rounded-lg p-px bg-white/[0.07]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: 'radial-gradient(260px circle at var(--x, 50%) var(--y, 0%), rgba(255,170,1,0.45), transparent 60%)' }}
+      />
+      <article className="relative h-full rounded-[7px] bg-surface-container-low overflow-hidden">
+        <ProjectImage project={project} />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/40 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-5 sm:p-7 w-full">
+          <p className="font-headline text-sm font-bold text-on-surface-variant">{project.client}</p>
+          <h3 className="mt-1 font-headline text-xl font-bold text-on-surface leading-snug">{project.title}</h3>
+        </div>
+      </article>
+    </div>
+  )
+}
 
 export default function ProjectsSection() {
   const canvasRef = usePrecisionGrid()
@@ -52,7 +98,6 @@ export default function ProjectsSection() {
           </motion.h2>
         </motion.div>
 
-        {/* Grid */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
@@ -61,31 +106,8 @@ export default function ProjectsSection() {
           className="-mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 lg:gap-8 sm:overflow-visible"
         >
           {projects.map((project) => (
-            <motion.div
-              key={project.title}
-              variants={fadeUp}
-              className="group relative shrink-0 w-[82%] snap-start sm:w-auto bg-surface-container-low overflow-hidden rounded-lg border border-outline-variant/10"
-            >
-              <div className="aspect-[4/3.2] overflow-hidden">
-                <div
-                  role="img"
-                  aria-label={project.alt}
-                  className="w-full h-full transition-[background-size] duration-700 opacity-60 [background-size:100%] group-hover:[background-size:115%]"
-                  style={{
-                    backgroundImage: `url(${project.image})`,
-                    backgroundPosition: project.imagePosition ?? 'center',
-                  }}
-                />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5 sm:p-8 w-full">
-                <span className="text-secondary font-bold text-xs tracking-widest uppercase mb-2 block">
-                  {project.client}
-                </span>
-                <h3 className="font-headline text-xl font-bold text-on-surface group-hover:text-primary transition-colors">
-                  {project.title}
-                </h3>
-              </div>
+            <motion.div key={project.title} variants={fadeUp} className="shrink-0 w-[82%] snap-start sm:w-auto">
+              <SpotlightProjectCard project={project} />
             </motion.div>
           ))}
         </motion.div>

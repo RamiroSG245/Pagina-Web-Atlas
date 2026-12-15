@@ -1,37 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
+import { animate, useInView, useReducedMotion } from 'framer-motion'
+import { EASE_TECH } from '../lib/animations'
 
-export function useStatCounter(target: number, duration = 2000) {
-  const [value, setValue] = useState(0)
+/** Counts from 0 to `target` once, the first time the element enters the viewport. */
+export function useStatCounter(target: number, duration = 1400) {
   const ref = useRef<HTMLDivElement>(null)
-  const animated = useRef(false)
+  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const reduceMotion = useReducedMotion()
+  const [value, setValue] = useState(0)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !animated.current) {
-          animated.current = true
-          let startTimestamp: number | null = null
-
-          const step = (timestamp: number) => {
-            if (!startTimestamp) startTimestamp = timestamp
-            const progress = Math.min((timestamp - startTimestamp) / duration, 1)
-            setValue(Math.floor(progress * target))
-            if (progress < 1) requestAnimationFrame(step)
-          }
-
-          requestAnimationFrame(step)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.5 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [target, duration])
+    if (!inView) return
+    if (reduceMotion) {
+      setValue(target)
+      return
+    }
+    const controls = animate(0, target, {
+      duration: duration / 1000,
+      ease: EASE_TECH,
+      onUpdate: (v) => setValue(Math.round(v)),
+    })
+    return () => controls.stop()
+  }, [inView, reduceMotion, target, duration])
 
   return { value, ref }
 }
