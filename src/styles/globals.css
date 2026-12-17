@@ -1,4 +1,7 @@
 @import "tailwindcss";
+
+/* Desktop viewports with little height (laptops with browser chrome): the hero tightens up. */
+@custom-variant short-lg (@media (min-width: 64rem) and (max-height: 50rem));
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/inter";
 @import "@fontsource/chakra-petch/400.css";
