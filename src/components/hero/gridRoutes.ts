@@ -35,6 +35,12 @@ export interface PlanOptions {
   minY: number
   /** Upper bound on the number of routes. */
   maxRoutes: number
+  /** Allowed number of 90° turns per route. */
+  turns: readonly [min: number, max: number]
+  /** Allowed route length, in grid edges. */
+  edges: readonly [min: number, max: number]
+  /** Longest straight run, in grid edges. */
+  maxLeg: number
 }
 
 type Dir = 0 | 1 | 2 | 3 // right, down, left, up
@@ -69,7 +75,7 @@ function segmentHits(ax: number, ay: number, bx: number, by: number, r: Rect) {
   return l <= r.right && rr >= r.left && t <= r.bottom && b >= r.top
 }
 
-export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes }: PlanOptions): Route[] {
+export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes, turns, edges: edgeRange, maxLeg }: PlanOptions): Route[] {
   const { xs, ys } = gridLines(width, height, minY)
   const nx = xs.length
   const ny = ys.length
@@ -87,7 +93,11 @@ export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes }: 
         const ni = i + DX[d]
         const nj = j + DY[d]
         const ok =
-          ni >= 0 && ni < nx && nj >= 0 && nj < ny && !blocked(xs[i], ys[j], xs[ni], ys[nj])
+          ni >= 0 &&
+          ni < nx &&
+          nj >= 0 &&
+          nj < ny &&
+          !blocked(xs[i], ys[j], xs[ni], ys[nj])
         free[d][j * nx + i] = ok
         if (ok && (d === 0 || d === 1)) freeEdges++
       }
@@ -96,7 +106,7 @@ export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes }: 
 
   const rand = mulberry32(seed)
   const randInt = (n: number) => Math.floor(rand() * n)
-  const target = Math.min(maxRoutes, Math.max(4, Math.round(freeEdges / 3.5)))
+  const target = Math.min(maxRoutes, Math.max(6, Math.round(freeEdges / 3)))
   const usedEdges = new Set<string>()
   const edgeKey = (i: number, j: number, d: Dir) =>
     d === 0 || d === 1 ? `${i},${j},${d}` : `${i + DX[d]},${j + DY[d]},${d - 2}`
@@ -109,14 +119,13 @@ export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes }: 
     if (startDirs.length === 0) continue
     let dir = startDirs[randInt(startDirs.length)]
 
-    // Mostly single L-turns, some straight runs, a few Z/U shapes.
-    const legs = [1, 2, 2, 2, 2, 3][randInt(6)]
+    const legs = 1 + turns[0] + randInt(turns[1] - turns[0] + 1)
     const points: [number, number][] = [[xs[i], ys[j]]]
     const edges: string[] = []
     const visited = new Set<number>([j * nx + i])
 
     for (let leg = 0; leg < legs; leg++) {
-      const want = 1 + randInt(4)
+      const want = 1 + randInt(maxLeg)
       let steps = 0
       while (steps < want && free[dir][j * nx + i]) {
         const ni = i + DX[dir]
@@ -138,7 +147,7 @@ export function planRoutes({ width, height, obstacles, seed, minY, maxRoutes }: 
     }
 
     const n = edges.length
-    if (n < 2 || n > 11) continue
+    if (points.length - 2 < turns[0] || n < edgeRange[0] || n > edgeRange[1]) continue
     const overlap = edges.filter((e) => usedEdges.has(e)).length / n
     if (overlap > 0.34) continue
 

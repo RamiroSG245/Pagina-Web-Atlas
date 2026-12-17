@@ -15,7 +15,7 @@ export default function HeroBackground({ y }: Props) {
       style={{ y }}
     >
       <div className="absolute inset-0 hero-blueprint hero-grid-mask" />
-      <GridPulses />
+      <GridPulses y={y} />
     </motion.div>
   )
 }

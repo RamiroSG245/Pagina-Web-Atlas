@@ -57,7 +57,7 @@ export default function HeroSection() {
         <HeroBackground y={parallaxY} />
       )}
 
-      {/* data-hero-obstacle: boxes the grid pulses route around (see GridPulses). */}
+      {/* data-hero-obstacle: text the grid pulses route around; data-hero-panel: where they fade (see GridPulses). */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}
         <motion.div
@@ -129,7 +129,7 @@ export default function HeroSection() {
                 'lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]'
               : 'lg:col-span-5 relative hidden lg:block'
           }
-          data-hero-obstacle="panel"
+          data-hero-panel
           variants={slideFromRight}
           initial="hidden"
           animate="visible"

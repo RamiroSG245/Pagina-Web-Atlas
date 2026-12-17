@@ -314,12 +314,18 @@ body {
   mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
 }
 
-/* Pulses only run in the clear bands around the content (top band, outer edges, below the CTAs),
-   so their fade is wider than the grid's: they stay readable at the edges and still dissolve. */
+/* Edge fade for the pulses (GridPulses repeats it when it adds the panel hole). Wider than the
+   grid's, so the column right of the panel keeps its pulses. */
 .hero-pulse-mask {
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 55% 42%, #000 45%, rgba(0, 0, 0, 0.6) 75%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 75% at 55% 42%, #000 45%, rgba(0, 0, 0, 0.6) 75%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 82% at 50% 45%, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 82% at 50% 45%, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
 }
 
 /* Hero pulses reuse the .grid-beam-* animation; pause it while the hero is off-screen. */
 .grid-pulses.is-paused * { animation-play-state: paused; }
+
+/* The pulses fade in once their routes are planned instead of popping in. */
+.grid-pulses-in { animation: grid-pulses-in 0.9s ease-out both; }
+@keyframes grid-pulses-in {
+  from { opacity: 0; }
+}
