@@ -27,3 +27,7 @@ Thumbs.db
 
 # Agent tooling (skill registry cache)
 .atl/
+
+# Blender: frames renderizados y backups
+blender/render/
+*.blend1
