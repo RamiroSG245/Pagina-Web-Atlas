@@ -11,6 +11,13 @@ const HeroPanelVideo =
     ? lazy(() => import('../hero/HeroPanelVideo'))
     : null
 
+/** Dev-only background A/B, combinable with `?hero=video`: `?bg=nodes` swaps the grid + pulses
+ *  for the node-and-particle network from `main`; `?bg=grid` (or no parameter) keeps the grid. */
+const HeroBackgroundNodes =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('bg') === 'nodes'
+    ? lazy(() => import('../hero/HeroBackgroundNodes'))
+    : null
+
 function scrollToSection(href: string) {
   const el = document.querySelector(href)
   if (!el) return
@@ -42,7 +49,13 @@ export default function HeroSection() {
       className="relative min-h-screen lg:min-h-[1024px] flex items-start pt-50 overflow-hidden bg-surface-container-lowest"
     >
       {/* Engineering grid + telemetry pulses — parallax */}
-      <HeroBackground y={parallaxY} />
+      {HeroBackgroundNodes ? (
+        <Suspense fallback={null}>
+          <HeroBackgroundNodes y={parallaxY} />
+        </Suspense>
+      ) : (
+        <HeroBackground y={parallaxY} />
+      )}
 
       {/* data-hero-obstacle: boxes the grid pulses route around (see GridPulses). */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 grid lg:grid-cols-12 gap-12 items-center">
