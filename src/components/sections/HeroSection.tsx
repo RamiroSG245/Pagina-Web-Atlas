@@ -1,22 +1,8 @@
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
-import HmiPanel from '../hero/HmiPanel'
+import HeroPanelVideo from '../hero/HeroPanelVideo'
 import HeroBackground from '../hero/HeroBackground'
-
-/** Dev-only A/B: `/?hero=video` swaps the HMI panel for the pre-rendered 3D enclosure.
- *  Gated on DEV so production builds never emit or load the video component. */
-const HeroPanelVideo =
-  import.meta.env.DEV && new URLSearchParams(window.location.search).get('hero') === 'video'
-    ? lazy(() => import('../hero/HeroPanelVideo'))
-    : null
-
-/** Dev-only background A/B, combinable with `?hero=video`: `?bg=nodes` swaps the grid
- *  for the node-and-particle network from `main`; `?bg=grid` (or no parameter) keeps the grid. */
-const HeroBackgroundNodes =
-  import.meta.env.DEV && new URLSearchParams(window.location.search).get('bg') === 'nodes'
-    ? lazy(() => import('../hero/HeroBackgroundNodes'))
-    : null
 
 function scrollToSection(href: string) {
   const el = document.querySelector(href)
@@ -49,13 +35,7 @@ export default function HeroSection() {
       className="relative min-h-screen lg:min-h-svh flex items-start lg:items-center pt-50 lg:pt-20 overflow-hidden bg-surface-container-lowest"
     >
       {/* Engineering grid — parallax */}
-      {HeroBackgroundNodes ? (
-        <Suspense fallback={null}>
-          <HeroBackgroundNodes y={parallaxY} />
-        </Suspense>
-      ) : (
-        <HeroBackground y={parallaxY} />
-      )}
+      <HeroBackground y={parallaxY} />
 
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}
@@ -116,29 +96,16 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* Right panel — slide in from right */}
+        {/* Right panel: pre-rendered 3D enclosure + telemetry HUD. Below lg it stacks under the
+            CTAs; on lg+ the 4:5 panel never grows taller than the viewport minus navbar and padding. */}
         <motion.div
-          // The 3D panel also shows below lg, stacked under the CTAs; the default HMI panel keeps
-          // its desktop-only layout.
-          className={
-            HeroPanelVideo
-              ? // On lg+ the 4:5 panel never grows taller than the viewport minus navbar and padding.
-                'lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]'
-              : 'lg:col-span-5 relative hidden lg:block'
-          }
+          className="lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]"
           variants={slideFromRight}
           initial="hidden"
           animate="visible"
           transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          {HeroPanelVideo ? (
-            <Suspense fallback={null}>
-              {/* Dev-only A/B for the HUD trend: /?hero=video&sparkline=0 hides it. */}
-              <HeroPanelVideo showSparkline={new URLSearchParams(window.location.search).get('sparkline') !== '0'} />
-            </Suspense>
-          ) : (
-            <HmiPanel />
-          )}
+          <HeroPanelVideo />
         </motion.div>
       </div>
     </section>
