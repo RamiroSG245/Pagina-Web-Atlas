@@ -378,6 +378,15 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
     if (intro && intro.currentTime >= DOOR_OPEN_AT) setDoorOpen(true)
   }, [])
 
+  // Safety net: with `loop` set, `ended` should never fire; if a browser stops at the end anyway,
+  // restart from the first frame.
+  const handleLoopEnded = useCallback(() => {
+    const loop = loopRef.current
+    if (!loop) return
+    loop.currentTime = 0
+    loop.play().catch(() => setFailed(true))
+  }, [])
+
   // The intro keeps its last frame on screen; the loop (stacked underneath) starts, and
   // the intro is removed only once the loop has painted its first frame.
   const handleIntroEnded = useCallback(() => {
@@ -415,6 +424,7 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
           <>
             <video
               ref={loopRef}
+              onEnded={handleLoopEnded}
               className="absolute inset-0 h-full w-full object-cover"
               muted
               loop
@@ -424,8 +434,10 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
               aria-hidden="true"
               tabIndex={-1}
             >
-              <source src={MEDIA.loop.webm} type='video/webm; codecs="vp9"' />
-              <source src={MEDIA.loop.mp4} type="video/mp4" onError={handleSourceError} />
+              {/* MP4 first: Safari also accepts the VP9 WebM, but its `loop` stalls on the last
+                  frame after a few cycles (WebKit bug). Every target browser plays H.264. */}
+              <source src={MEDIA.loop.mp4} type="video/mp4" />
+              <source src={MEDIA.loop.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
             </video>
             {phase === 'intro' && (
               <video
@@ -441,8 +453,8 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
                 onTimeUpdate={handleIntroProgress}
                 onEnded={handleIntroEnded}
               >
-                <source src={MEDIA.intro.webm} type='video/webm; codecs="vp9"' />
-                <source src={MEDIA.intro.mp4} type="video/mp4" onError={handleSourceError} />
+                <source src={MEDIA.intro.mp4} type="video/mp4" />
+                <source src={MEDIA.intro.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
               </video>
             )}
           </>
