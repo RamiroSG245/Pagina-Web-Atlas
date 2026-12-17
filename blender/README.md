@@ -1,7 +1,9 @@
 # Tablero 3D del Hero — pipeline Blender → web
 
 Escena: `setup_atlas_panel.py` (probado en Blender 5.3.1; compatible con 4.x).
-Componente web: `src/components/hero/HeroPanelVideo.tsx` (todavía no está montado en el Hero; el Mini-SCADA `HmiPanel` sigue activo).
+Componente web: `src/components/hero/HeroPanelVideo.tsx`. Por defecto el Hero sigue mostrando `HmiPanel`; en desarrollo, `/?hero=video` muestra el tablero para comparar.
+
+Toda la escena es **procedural**: no hacen falta archivos CAD para renderizar. Cada equipo cuelga de un Empty `CAD_*`; si más adelante conseguís el modelo real, `import_cad()` lo reemplaza.
 
 ```
 Intro  frames   1–75   (0,0–2,5 s @ 30 fps)  puerta 18° → 105° (ease-out quart), enciende el LCD
@@ -43,26 +45,29 @@ GrabCAD sirve como último recurso: los modelos los sube la comunidad, así que 
    from setup_atlas_panel import import_cad   # o pegá la función en la consola
    import_cad("CAD_PowerFlex", "/ruta/powerflex753.glb")
    ```
-   La función emparenta el modelo al Empty, lo pone en el origen local y oculta los proxies (`atlas_proxy`). El origen del CAD tiene que ser **la cara trasera centrada**, la que apoya en la chapa de montaje.
+   La función emparenta el modelo al Empty, lo pone en el origen local, oculta la geometría procedural (`atlas_proxy`) y corre `polish_imported_materials()`. El origen del CAD tiene que ser **la cara trasera centrada**, la que apoya en la chapa de montaje.
 6. **Limpieza**: aplicá `Merge by Distance` y *Shade Auto Smooth* (30°). Si una pieza pasa los ~150k triángulos, agregale un `Decimate` en modo *Collapse* con un ratio de 0,3 a 0,5. A la distancia de cámara no se nota.
-7. **Materiales**: reemplazá los colores de CAD por los de la escena (`ATL_Plastic_Light`, `ATL_Plastic_Dark`, `ATL_Safety_Yellow`…), así todo comparte el mismo look.
+7. **Materiales**: `polish_imported_materials(obj)` se aplica sola desde `import_cad()`. A los materiales planos del CAD les agrega rugosidad variable con ruido (0,34–0,46 en plásticos y 0,20–0,34 en metales), un *bump* suave y `Specular IOR Level` 0,45; además suaviza la malla por ángulo y le pone un bevel mínimo. Si querés que comparta el color exacto de la escena, asignale los `ATL_*` a mano.
 8. **LEDs y LCD**: no son proxies y sobreviven al import. Movelos (G con snap a cara) sobre el HIM real del PowerFlex y sobre el módulo de comunicaciones.
 
-### 2. Lo que modela el script (ingeniería propia)
+### 2. Lo que modela el script
 
-| Pieza | Objeto o colección | Detalle |
+| Bloque | Empty / colección | Detalle procedural |
 |---|---|---|
-| Envolvente con pestaña frontal | `Enclosure/Body_*` | Bevel de 2 mm y pintura epoxi texturada |
-| Visera con separadores (ventilación) | `Canopy`, `Canopy_Spacer_*` | — |
-| Puerta | `Door` | El **origen está en el eje de bisagras**: se anima solo con `rotation_euler.z` |
-| Burlete perimetral | `Door_Gasket` | Curva cerrada con perfil redondo de 6 mm |
-| Marco rigidizador interno, bisagras | `Door_Frame_*`, `Hinge_*` | — |
-| Placa **ATLAS** | `ATLAS_Plate` + `ATLAS_Logo` | Cara interna de la puerta, arriba a la izquierda |
-| Pedestal negro | `Pedestal/*` | Faldón, patas en A, patines y travesaño |
-| Chapa de montaje galvanizada | `Mounting_Plate` | Brillo tipo spangle |
-| Cablecanales ranurados | `Cable_Ducts/*` | Las ranuras están en el shader y solo aparecen en las paredes laterales |
-| Rieles DIN | `DIN_Rails/*` | — |
-| Mazos de cables | `Wiring/*`, `Door_Harness` | Curvas Bézier con espesor |
+| Envolvente, visera y chapa galvanizada | `Enclosure/*` | Pintura epoxi texturada y bevel en todas las aristas |
+| Puerta | `Door` | Origen en el eje de bisagras, burlete, marco perforado y portaplanos ranurado (booleano real) |
+| Placa ATLAS | `ATLAS_Plate` + `ATLAS_Label` | Logo real (`textures/atlas_label.png`, generado desde `public/images/logo/AtlasNegroTransparente.png`) |
+| Pulsadores y pilotos traseros | `PB_*` | Tuerca, adaptador, bloque de contactos y bornes |
+| Mazo de la puerta | `Door_Harness`, `Door_Tie_*` | Precintos y bajadas de color a cada pulsador |
+| Mazo puerta ↔ gabinete | `Door_Crossing_Harness` | Hook a la puerta: sigue la apertura |
+| Variador estilo PowerFlex | `CAD_PowerFlex` | Cuerpo blanco, carcasa superior oscura en relieve, HIM con LCD y keypad, ranuras laterales y tapa inferior texturada |
+| Fila 1 (riel DIN) | `CAD_Breakers_Row1`, `CAD_Relays_Row1`, `CAD_Terminals_Row1`, `CAD_FuseTerminals_Row1` | Térmicas con palanca, relés, borneras y portafusibles; riel visible con topes |
+| Fila 2 | `CAD_Terminals_Row2*`, `CAD_Comms_Module` | Borneras grises, azules y PE; módulo de comunicaciones con LEDs TX/RX |
+| Contactores y seccionador | `CAD_Contactors`, `CAD_Disconnect` | Bornes escalonados con tornillos; maneta giratoria con eje de acero hacia la puerta |
+| Arrancadores inferiores | `CAD_Aux_Drives` | Cuerpo negro, bornes escalonados, dial y botón de test |
+| Módulos de seguridad | `CAD_Safety_Modules` | Tres cuerpos amarillos, bornes, rejilla, visor y tres LEDs animados cada uno |
+| Cablecanales | `Cable_Ducts/*` | Dedos reales (geometría con Array) y tapa |
+| Cableado | `Wiring/*` | Bajadas a los canales, potencia del variador, seccionador → contactores y cables de campo desde los prensacables |
 
 ---
 
@@ -80,20 +85,37 @@ GrabCAD sirve como último recurso: los modelos los sube la comunidad, así que 
 
 ### Por qué el fondo coincide exacto con `#090e1b`
 
-- `film_transparent = True`: el render sale con alfa, y el piso es un *shadow catcher*, así que solo aporta la sombra de contacto.
-- El compositor apoya ese render sobre una placa RGB plana `#090e1b`, convertida a lineal. Resultado: PNG opaco, sin canal alfa.
-- Usa *View Transform* **Standard** (con AgX o Filmic el valor se corre) y `dither_intensity = 0`.
-- Verificado en el render de prueba: las tres esquinas leen `090e1b` exacto.
-- El glare del compositor (*Fog Glow*, umbral 1.0) solo afecta a los LEDs y al LCD.
+- `film_transparent = True`: el render sale con alfa y el piso es un *shadow catcher* de 80 m, así que su borde queda en el horizonte.
+- El compositor apoya el render sobre una placa RGB plana `#090e1b`. El resultado es un PNG opaco, sin alfa.
+- *View Transform* **Standard**, `dither_intensity = 0` y `exposure = -0.35`. La placa se precompensa (× 2^0,35) para que el exposure no corra el fondo.
+- **Light linking**: las luces de estudio no iluminan el piso, así que no proyectan sombras largas sobre él. La luz de recorte (`Rim_Neutral`, blanco-fría, 22 W) tampoco ilumina el pedestal. Solo una luz cenital suave (`Contact_Overhead`) llega al piso y genera la sombra de contacto bajo el pedestal.
+- **Umbral de alfa del catcher (`CATCHER_ALPHA_FLOOR = 0.26`)**: con light linking, el catcher deja un velo parejo de ~20 % de alfa en todo el piso. El umbral lo descarta y conserva la sombra de contacto, que es mucho más densa.
+- El glare (*Fog Glow*, umbral 4,0) va **después** del Alpha Over. Así solo brillan los LEDs y nunca difumina el alfa hacia el fondo.
+- Las luces de área no son visibles para la cámara: de espaldas se verían como rectángulos negros.
+- Verificado en `f1` y `f120`: 8 puntos del borde (esquinas y puntos medios) dan `090e1b` exacto.
+
+### Frame de prueba (antes del render completo)
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/atlas_panel.blend --python-expr "
+import bpy, os
+s = bpy.context.scene
+s.frame_set(120)
+s.render.filepath = os.path.abspath('blender/render/test/atlas_panel_test_f120.png')
+bpy.ops.render.render(write_still=True)"
+open blender/render/test/atlas_panel_test_f120.png
+```
+
+En este Mac (Metal) tarda **≈ 14,5 s por frame** con la configuración de la escena: 864×1080, 64 samples adaptativos (umbral 0,025), OIDN, rebotes 6/3/3 y `use_persistent_data`.
 
 ### Renderizar los frames
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b blender/atlas_panel.blend -a
-# → blender/render/frames/0001.png … 0195.png (1080×1350, RGB de 8 bits)
+# → blender/render/frames/0001.png … 0195.png (864×1080, RGB de 8 bits)
 ```
 
-Valores finales: 128 samples adaptativos con OIDN. Para iterar rápido, bajá a 16 samples y 50 % de resolución.
+Medido en un M4 Pro (Metal): los 195 frames tardan **12 min 58 s** (≈ 4 s por frame). Con `use_persistent_data` la escena y el BVH se cargan una sola vez, por eso cada frame sale más rápido que el frame de prueba suelto (≈ 14,5 s). Para iterar rápido, bajá a 16 samples y 50 % de resolución.
 
 ---
 
@@ -113,7 +135,7 @@ Escala a 720 px de ancho, codifica VP9 (CRF 36/38) y H.264 (CRF 25/26 con `fasts
 
 Los navegadores interpretan el video como BT.709 de rango limitado. Por eso el script fuerza `out_color_matrix=bt709` y etiqueta el stream con `setparams`: sin eso, la etiqueta sRGB del PNG pisa la del encoder. Está en un script bash porque zsh no separa variables con varios flags.
 
-Probado con el render de vista previa: el fondo codificado da Y'CbCr 28/134/125, que es exactamente `#090e1b` en BT.709 de rango limitado. Los pesos medidos fueron intro ≈ 90 KB, loop ≈ 22–27 KB y poster ≈ 15 KB.
+Probado con el render de vista previa: el fondo codificado da Y'CbCr 28/134/125, que es exactamente `#090e1b` en BT.709 de rango limitado. Pesos medidos con el render final: intro 57 KB (WebM) / 74 KB (MP4), loop 25 KB / 30 KB y poster 17 KB. En total, 108 KB en WebM o 128 KB en MP4, poster incluido.
 
 **Peso**: cada navegador baja *una* sola familia (WebM o MP4) más el poster, así que el presupuesto de 1,5 MB aplica a `intro + loop + poster` de un mismo formato. Si te pasás, subí el CRF de a 2 puntos (36 → 38 → 40). El fondo es plano y la mayoría del cuadro está quieto, así que comprime muy bien.
 
