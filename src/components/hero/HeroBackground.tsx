@@ -1,12 +1,11 @@
 import { motion, type MotionValue } from 'framer-motion'
-import GridPulses from './GridPulses'
 
 interface Props {
   /** Parallax offset for the whole background plane. */
   y: MotionValue<number>
 }
 
-/** Hero background: technical grid + telemetry pulses. The whole plane is pointer-events-none. */
+/** Hero background: technical grid. The whole plane is pointer-events-none. */
 export default function HeroBackground({ y }: Props) {
   return (
     <motion.div
@@ -15,7 +14,6 @@ export default function HeroBackground({ y }: Props) {
       style={{ y }}
     >
       <div className="absolute inset-0 hero-blueprint hero-grid-mask" />
-      <GridPulses y={y} />
     </motion.div>
   )
 }

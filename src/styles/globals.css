@@ -296,8 +296,7 @@ body {
 .btn-press[aria-disabled="true"] { transform: none; }
 
 /* ── Hero background: engineering drawing grid ──
-   Minor 24px grid + major 120px grid, centred horizontally and anchored to the top
-   (GridPulses.tsx relies on this alignment). */
+   Minor 24px grid + major 120px grid, centred horizontally and anchored to the top. */
 .hero-blueprint {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
@@ -308,24 +307,8 @@ body {
   background-position: center top;
 }
 
-/* Shared radial fade so the grid and its pulses dissolve toward the hero edges. */
+/* Radial fade so the grid dissolves toward the hero edges. */
 .hero-grid-mask {
   -webkit-mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
   mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
-}
-
-/* Edge fade for the pulses (GridPulses repeats it when it adds the panel hole). Wider than the
-   grid's, so the column right of the panel keeps its pulses. */
-.hero-pulse-mask {
-  -webkit-mask-image: radial-gradient(ellipse 92% 82% at 50% 45%, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
-  mask-image: radial-gradient(ellipse 92% 82% at 50% 45%, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
-}
-
-/* Hero pulses reuse the .grid-beam-* animation; pause it while the hero is off-screen. */
-.grid-pulses.is-paused * { animation-play-state: paused; }
-
-/* The pulses fade in once their routes are planned instead of popping in. */
-.grid-pulses-in { animation: grid-pulses-in 0.9s ease-out both; }
-@keyframes grid-pulses-in {
-  from { opacity: 0; }
 }
