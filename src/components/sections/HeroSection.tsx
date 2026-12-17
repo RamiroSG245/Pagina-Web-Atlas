@@ -1,8 +1,15 @@
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
 import HmiPanel from '../hero/HmiPanel'
 import HeroBackground from '../hero/HeroBackground'
+
+/** Dev-only A/B: `/?hero=video` swaps the HMI panel for the pre-rendered 3D enclosure.
+ *  Gated on DEV so production builds never emit or load the video component. */
+const HeroPanelVideo =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('hero') === 'video'
+    ? lazy(() => import('../hero/HeroPanelVideo'))
+    : null
 
 function scrollToSection(href: string) {
   const el = document.querySelector(href)
@@ -98,13 +105,26 @@ export default function HeroSection() {
 
         {/* Right panel — slide in from right */}
         <motion.div
-          className="lg:col-span-5 relative hidden lg:block"
+          // The 3D panel also shows below lg, stacked under the CTAs; the default HMI panel keeps
+          // its desktop-only layout.
+          className={
+            HeroPanelVideo
+              ? 'lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-none'
+              : 'lg:col-span-5 relative hidden lg:block'
+          }
           variants={slideFromRight}
           initial="hidden"
           animate="visible"
           transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HmiPanel />
+          {HeroPanelVideo ? (
+            <Suspense fallback={null}>
+              {/* Dev-only A/B for the HUD trend: /?hero=video&sparkline=0 hides it. */}
+              <HeroPanelVideo showSparkline={new URLSearchParams(window.location.search).get('sparkline') !== '0'} />
+            </Suspense>
+          ) : (
+            <HmiPanel />
+          )}
         </motion.div>
       </div>
     </section>
