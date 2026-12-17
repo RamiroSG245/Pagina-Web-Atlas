@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useParticleCanvas } from '../../hooks/useParticleCanvas'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
 import HmiPanel from '../hero/HmiPanel'
+import HeroBackground from '../hero/HeroBackground'
 
 function scrollToSection(href: string) {
   const el = document.querySelector(href)
@@ -17,7 +17,6 @@ function scrollToSection(href: string) {
 }
 
 export default function HeroSection() {
-  const canvasRef = useParticleCanvas()
   const { scrollY } = useScroll()
 
   const [isMobile, setIsMobile] = useState(false)
@@ -35,11 +34,8 @@ export default function HeroSection() {
       id="inicio"
       className="relative min-h-screen lg:min-h-[1024px] flex items-start pt-50 overflow-hidden bg-surface-container-lowest"
     >
-      {/* Particle canvas — parallax */}
-      <motion.div className="absolute inset-x-0 top-0 bottom-[-80px] z-0" style={{ y: parallaxY }}>
-        <canvas ref={canvasRef} aria-hidden="true" width={1600} height={900} className="absolute top-0 left-0 w-full h-full pointer-events-none" />
-        <div className="absolute inset-0 bg-surface-container-lowest/40 pointer-events-none" />
-      </motion.div>
+      {/* Engineering grid + telemetry pulses — parallax */}
+      <HeroBackground y={parallaxY} />
 
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}

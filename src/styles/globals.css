@@ -291,3 +291,57 @@ body {
 }
 .btn-press:disabled,
 .btn-press[aria-disabled="true"] { transform: none; }
+
+/* ── Hero background: engineering drawing grid ──
+   Minor 24px grid + major 120px grid, centred horizontally and anchored to the top
+   (GridPulses.tsx relies on this alignment). */
+.hero-blueprint {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
+}
+
+/* Shared radial fade so the grid and its pulses dissolve toward the hero edges. */
+.hero-grid-mask {
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+}
+
+/* Telemetry pulses: travel during the first ~55% of the cycle, then rest (staggered per pulse). */
+.grid-pulse {
+  opacity: 0;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-iteration-count: infinite;
+}
+.grid-pulse-x { animation-name: grid-pulse-x; }
+.grid-pulse-y { animation-name: grid-pulse-y; }
+
+@keyframes grid-pulse-x {
+  0% { transform: translateX(0); opacity: 0; }
+  8%, 46% { opacity: 0.8; }
+  55%, 100% { transform: translateX(var(--d)); opacity: 0; }
+}
+@keyframes grid-pulse-y {
+  0% { transform: translateY(0); opacity: 0; }
+  8%, 46% { opacity: 0.8; }
+  55%, 100% { transform: translateY(var(--d)); opacity: 0; }
+}
+
+/* Intersection nodes: short, dim blink. */
+.grid-node {
+  opacity: 0;
+  animation: grid-node 6s ease-out infinite;
+}
+@keyframes grid-node {
+  0%, 100% { opacity: 0; }
+  8% { opacity: 0.45; }
+  30% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-pulse, .grid-node { animation: none; display: none; }
+}
