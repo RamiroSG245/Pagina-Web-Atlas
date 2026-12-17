@@ -1,147 +1,174 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { beamDuration } from '../../lib/gridBeam'
+import { GRID_STEP, mulberry32, planRoutes, type Rect } from './gridRoutes'
 
 /**
  * Telemetry pulses travelling along the hero's major grid lines (see .hero-blueprint).
  *
- * The grid is centred horizontally and anchored to the top, so its 120px major lines sit at
- * x = centre − 60 + k·120 and y = k·120. This SVG is centred the same way (its x = 1200 is the
- * viewport centre), so lines fall on x ≡ 60 (mod 120) and y ≡ 0 (mod 120) in its own units.
+ * The pulse itself is the /historial "grid beam" (GridBeamBackground): a faint amber trace, a soft
+ * trail with a bright head moving at a constant speed, and end nodes that light up on departure
+ * and arrival. It reuses the same `.grid-beam-*` classes and timing (src/lib/gridBeam.ts).
  *
- * Routes avoid the headline/CTA column: they run along the top and bottom bands, below the
- * columns and around the HMI panel. No major line fits between text and panel. A feathered SVG mask
- * over the text block (TEXT_ZONE, measured for the lg+ layout whose container is capped at
- * 1280px) is the safety net, so no bright segment ever passes behind the letters. Below lg the
- * columns stack and the text spans the full width, so the pulses are hidden there.
- *
- * Motion is pure CSS (.grid-pulse / .grid-node in globals.css): no rAF, no React re-renders.
+ * Only the routes differ: they are planned from the live layout. Every element marked
+ * `data-hero-obstacle` inside the hero section (eyebrow, headline, copy, CTAs, right-hand panel
+ * with its HUD) is measured and padded, and the planner only uses grid edges that stay clear of
+ * those boxes, including the parallax shift of the background plane. The plan is recomputed on
+ * resize, never per frame; motion is pure CSS and pauses while the hero is off-screen.
+ * Below lg the columns stack and the text spans the full width, so the pulses are hidden.
  */
 
-type Dir = 'x+' | 'x-' | 'y+' | 'y-'
+/** Clearance around obstacles, in px. */
+const PAD = 36
+/** Max upward shift of the background plane (HeroSection parallax). */
+const PARALLAX = 80
+/** Leave the rows under the navbar alone. */
+const MIN_Y = GRID_STEP
+/** A touch calmer than /historial (BEAM_SPEED = 240 px/s) behind the headline. */
+const SPEED = 200
+/** Similar trace density to /historial. */
+const MAX_ROUTES = 8
+const SEED = 20251217
+/** Let the hero entry animations settle before measuring. */
+const START_DELAY = 1400
 
-interface Pulse {
-  dir: Dir
-  /** Start point (tail of the pulse), on a major grid line. */
-  x: number
-  y: number
-  /** Travel distance along the axis, always positive. */
-  d: number
-  dur: number
-  delay: number
+interface Trace {
+  d: string
+  start: [number, number]
+  end: [number, number]
+  timing: CSSProperties
 }
 
-const SVG_W = 2400
-const SVG_H = 1320
-const LEN = 110
-const THICK = 1
-
-/** Left column (eyebrow → CTAs) in SVG units, padded for the parallax shift (up to 80px). */
-const TEXT_ZONE = { x: 560, y: 190, width: 740, height: 680 }
-
-const PULSES: readonly Pulse[] = [
-  // Below the columns, rising toward the headline (fades out under the text mask)
-  { dir: 'y-', x: 1260, y: 1320, d: 360, dur: 12, delay: 6.5 },
-  // Top band, above the eyebrow
-  { dir: 'x+', x: 600, y: 120, d: 720, dur: 15, delay: 3 },
-  { dir: 'x-', x: 2040, y: 120, d: 600, dur: 14, delay: 9 },
-  // Around the HMI panel
-  { dir: 'y+', x: 1860, y: 120, d: 720, dur: 14, delay: 1.5 },
-  { dir: 'x-', x: 1980, y: 840, d: 600, dur: 13, delay: 4.5 },
-  // Bottom band, below the CTAs
-  { dir: 'x+', x: 540, y: 960, d: 720, dur: 16, delay: 7.5 },
-  { dir: 'x+', x: 1140, y: 1080, d: 600, dur: 15, delay: 11 },
-  // Outer left edge (visible on wide screens only)
-  { dir: 'y+', x: 420, y: 240, d: 600, dur: 16, delay: 5 },
-]
-
-const NODES: readonly { x: number; y: number; dur: number; delay: number }[] = [
-  { x: 1260, y: 120, dur: 5.5, delay: 0.8 },
-  { x: 1860, y: 360, dur: 6.5, delay: 2.6 },
-  { x: 1260, y: 960, dur: 6, delay: 4.1 },
-  { x: 1980, y: 840, dur: 7, delay: 1.7 },
-]
-
-const GRADIENTS: Record<Dir, { x1: number; y1: number; x2: number; y2: number }> = {
-  'x+': { x1: 0, y1: 0, x2: 1, y2: 0 },
-  'x-': { x1: 1, y1: 0, x2: 0, y2: 0 },
-  'y+': { x1: 0, y1: 0, x2: 0, y2: 1 },
-  'y-': { x1: 0, y1: 1, x2: 0, y2: 0 },
+interface Layout {
+  width: number
+  height: number
+  traces: Trace[]
 }
 
-function pulseRect(p: Pulse) {
-  const horizontal = p.dir[0] === 'x'
-  const sign = p.dir[1] === '+' ? 1 : -1
+function contentRect(el: Element, origin: DOMRect): Rect | null {
+  const range = document.createRange()
+  range.selectNodeContents(el)
+  let left = Infinity
+  let top = Infinity
+  let right = -Infinity
+  let bottom = -Infinity
+  for (const r of range.getClientRects()) {
+    if (r.width === 0 || r.height === 0) continue
+    left = Math.min(left, r.left)
+    top = Math.min(top, r.top)
+    right = Math.max(right, r.right)
+    bottom = Math.max(bottom, r.bottom)
+  }
+  if (!Number.isFinite(left)) return null
   return {
-    x: horizontal ? (sign > 0 ? p.x : p.x - LEN) : p.x - THICK / 2,
-    y: horizontal ? p.y - THICK / 2 : sign > 0 ? p.y : p.y - LEN,
-    width: horizontal ? LEN : THICK,
-    height: horizontal ? THICK : LEN,
-    travel: sign * (p.d - LEN),
+    left: left - origin.left - PAD,
+    top: top - origin.top - PAD,
+    right: right - origin.left + PAD,
+    // The plane moves up to PARALLAX px over fixed content, so a line below an obstacle
+    // must clear it at full shift too.
+    bottom: bottom - origin.top + PAD + PARALLAX,
   }
 }
 
+function planTraces(width: number, height: number, obstacles: Rect[]): Trace[] {
+  const routes = planRoutes({ width, height, obstacles, seed: SEED, minY: MIN_Y, maxRoutes: MAX_ROUTES })
+  const rand = mulberry32(SEED ^ 0x9e3779b9)
+  return routes.map((route) => {
+    // Half-pixel offset so the 1px trace lands exactly on the 1px CSS grid line.
+    const pts = route.points.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number])
+    const duration = beamDuration(route.length, SPEED)
+    return {
+      d: pts.map(([x, y], k) => `${k ? 'L' : 'M'}${x} ${y}`).join(''),
+      start: pts[0],
+      end: pts[pts.length - 1],
+      // Random phase so pulses don't fire in lockstep (negative delay = already under way).
+      timing: { animationDuration: `${duration.toFixed(2)}s`, animationDelay: `-${(rand() * duration).toFixed(2)}s` },
+    }
+  })
+}
+
 export default function GridPulses() {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState<Layout | null>(null)
+
+  // Measure obstacles and plan routes: once the hero entry settles, then on resize / font swap.
+  useEffect(() => {
+    const wrap = wrapRef.current
+    const section = wrap?.closest('section')
+    if (!wrap || !section) return
+
+    let signature = ''
+    let disposed = false
+    const measure = () => {
+      if (disposed) return
+      const width = wrap.offsetWidth
+      const height = wrap.offsetHeight
+      if (!width || !height) {
+        if (signature) {
+          signature = ''
+          setLayout(null)
+        }
+        return
+      }
+      const origin = section.getBoundingClientRect()
+      const obstacles = Array.from(section.querySelectorAll('[data-hero-obstacle]'))
+        .map((el) => contentRect(el, origin))
+        .filter((r): r is Rect => r !== null)
+      const next = JSON.stringify([width, height, obstacles.map((o) => Object.values(o).map((v) => Math.round(v / 8)))])
+      if (next === signature) return
+      signature = next
+      setLayout({ width, height, traces: planTraces(width, height, obstacles) })
+    }
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined
+    const schedule = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(measure, 200)
+    }
+    const startTimer = setTimeout(() => {
+      measure()
+      document.fonts?.ready.then(measure)
+    }, START_DELAY)
+    const ro = new ResizeObserver(schedule)
+    ro.observe(section)
+    // Off-screen: pause the CSS animations (see .grid-pulses.is-paused in globals.css).
+    const io = new IntersectionObserver(([entry]) => wrap.classList.toggle('is-paused', !entry.isIntersecting))
+    io.observe(wrap)
+
+    return () => {
+      disposed = true
+      clearTimeout(startTimer)
+      clearTimeout(resizeTimer)
+      ro.disconnect()
+      io.disconnect()
+    }
+  }, [])
+
   return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none hero-grid-mask hidden lg:block">
-      <svg
-        width={SVG_W}
-        height={SVG_H}
-        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-        className="absolute top-0 left-1/2 -translate-x-1/2 max-w-none"
-      >
-        <defs>
-          {(Object.keys(GRADIENTS) as Dir[]).map((dir) => (
-            <linearGradient key={dir} id={`grid-pulse-${dir}`} {...GRADIENTS[dir]}>
-              <stop offset="0%" stopColor="#ffaa01" stopOpacity={0} />
-              <stop offset="70%" stopColor="#ffaa01" stopOpacity={0.4} />
-              <stop offset="100%" stopColor="#dbe7ff" stopOpacity={0.75} />
-            </linearGradient>
+    <div
+      ref={wrapRef}
+      aria-hidden="true"
+      className="grid-pulses absolute inset-0 overflow-hidden pointer-events-none hero-pulse-mask hidden lg:block"
+    >
+      {layout && (
+        <svg
+          width={layout.width}
+          height={layout.height}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          className="absolute inset-0"
+          fill="none"
+        >
+          {layout.traces.map((t) => (
+            <g key={t.d}>
+              <path d={t.d} stroke="rgba(255,170,1,0.16)" strokeWidth={1} />
+              {/* Soft trail, then a bright head; their dash ends stay aligned. */}
+              <path d={t.d} pathLength={1} className="grid-beam-trail" style={t.timing} />
+              <path d={t.d} pathLength={1} className="grid-beam-head" style={t.timing} />
+              <rect x={t.start[0] - 3} y={t.start[1] - 3} width={6} height={6} className="grid-beam-node grid-beam-node-start" style={t.timing} />
+              <rect x={t.end[0] - 3} y={t.end[1] - 3} width={6} height={6} className="grid-beam-node grid-beam-node-end" style={t.timing} />
+            </g>
           ))}
-          <filter id="grid-pulse-feather" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation={18} />
-          </filter>
-          <mask id="grid-pulse-safe" maskUnits="userSpaceOnUse" x={0} y={0} width={SVG_W} height={SVG_H}>
-            <rect width={SVG_W} height={SVG_H} fill="#fff" />
-            <rect {...TEXT_ZONE} fill="#000" filter="url(#grid-pulse-feather)" />
-          </mask>
-        </defs>
-
-        <g mask="url(#grid-pulse-safe)">
-          {NODES.map((n, i) => (
-            <rect
-              key={`n${i}`}
-              className="grid-node"
-              x={n.x - 1.5}
-              y={n.y - 1.5}
-              width={3}
-              height={3}
-              fill="#ffaa01"
-              style={{ animationDuration: `${n.dur}s`, animationDelay: `${n.delay}s` }}
-            />
-          ))}
-
-          {PULSES.map((p, i) => {
-            const r = pulseRect(p)
-            return (
-              <rect
-                key={`p${i}`}
-                className={`grid-pulse grid-pulse-${p.dir[0]}`}
-                x={r.x}
-                y={r.y}
-                width={r.width}
-                height={r.height}
-                fill={`url(#grid-pulse-${p.dir})`}
-                style={
-                  {
-                    '--d': `${r.travel}px`,
-                    animationDuration: `${p.dur}s`,
-                    animationDelay: `${p.delay}s`,
-                  } as CSSProperties
-                }
-              />
-            )
-          })}
-        </g>
-      </svg>
+        </svg>
+      )}
     </div>
   )
 }

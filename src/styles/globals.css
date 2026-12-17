@@ -311,37 +311,12 @@ body {
   mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
 }
 
-/* Telemetry pulses: travel during the first ~55% of the cycle, then rest (staggered per pulse). */
-.grid-pulse {
-  opacity: 0;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-  animation-iteration-count: infinite;
-}
-.grid-pulse-x { animation-name: grid-pulse-x; }
-.grid-pulse-y { animation-name: grid-pulse-y; }
-
-@keyframes grid-pulse-x {
-  0% { transform: translateX(0); opacity: 0; }
-  8%, 46% { opacity: 0.8; }
-  55%, 100% { transform: translateX(var(--d)); opacity: 0; }
-}
-@keyframes grid-pulse-y {
-  0% { transform: translateY(0); opacity: 0; }
-  8%, 46% { opacity: 0.8; }
-  55%, 100% { transform: translateY(var(--d)); opacity: 0; }
+/* Pulses only run in the clear bands around the content (top band, outer edges, below the CTAs),
+   so their fade is wider than the grid's: they stay readable at the edges and still dissolve. */
+.hero-pulse-mask {
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 55% 42%, #000 45%, rgba(0, 0, 0, 0.6) 75%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 55% 42%, #000 45%, rgba(0, 0, 0, 0.6) 75%, transparent 100%);
 }
 
-/* Intersection nodes: short, dim blink. */
-.grid-node {
-  opacity: 0;
-  animation: grid-node 6s ease-out infinite;
-}
-@keyframes grid-node {
-  0%, 100% { opacity: 0; }
-  8% { opacity: 0.45; }
-  30% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .grid-pulse, .grid-node { animation: none; display: none; }
-}
+/* Hero pulses reuse the .grid-beam-* animation; pause it while the hero is off-screen. */
+.grid-pulses.is-paused * { animation-play-state: paused; }
