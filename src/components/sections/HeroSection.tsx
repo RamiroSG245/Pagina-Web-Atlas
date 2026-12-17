@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useParticleCanvas } from '../../hooks/useParticleCanvas'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
-import HmiPanel from '../hero/HmiPanel'
+import HeroPanelVideo from '../hero/HeroPanelVideo'
+import HeroBackground from '../hero/HeroBackground'
 
 function scrollToSection(href: string) {
   const el = document.querySelector(href)
@@ -17,7 +17,6 @@ function scrollToSection(href: string) {
 }
 
 export default function HeroSection() {
-  const canvasRef = useParticleCanvas()
   const { scrollY } = useScroll()
 
   const [isMobile, setIsMobile] = useState(false)
@@ -33,15 +32,12 @@ export default function HeroSection() {
   return (
     <section
       id="inicio"
-      className="relative min-h-screen lg:min-h-[1024px] flex items-start pt-50 overflow-hidden bg-surface-container-lowest"
+      className="relative min-h-screen lg:min-h-svh flex items-start lg:items-center pt-50 lg:pt-20 overflow-hidden bg-surface-container-lowest"
     >
-      {/* Particle canvas — parallax */}
-      <motion.div className="absolute inset-x-0 top-0 bottom-[-80px] z-0" style={{ y: parallaxY }}>
-        <canvas ref={canvasRef} aria-hidden="true" width={1600} height={900} className="absolute top-0 left-0 w-full h-full pointer-events-none" />
-        <div className="absolute inset-0 bg-surface-container-lowest/40 pointer-events-none" />
-      </motion.div>
+      {/* Engineering grid — parallax */}
+      <HeroBackground y={parallaxY} />
 
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 grid lg:grid-cols-12 gap-12 items-center">
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}
         <motion.div
           className="lg:col-span-7"
@@ -58,7 +54,7 @@ export default function HeroSection() {
 
           <motion.h1
             variants={fadeUp}
-            className="font-headline text-5xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tighter mb-8 text-white"
+            className="font-headline text-5xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tighter mb-8 short-lg:mb-6 short-lg:text-7xl text-white"
           >
             Ingeniería y <br />
             <span className="text-primary" style={{ fontFamily: "'Zen Dots'", letterSpacing: '-0.001em', lineHeight: '1em', fontSize: '0.75em', fontWeight: 400 }}>Automatización <br />
@@ -67,7 +63,7 @@ export default function HeroSection() {
 
           <motion.p
             variants={fadeUp}
-            className="text-on-surface-variant text-base sm:text-lg md:text-xl max-w-2xl mb-12 leading-relaxed font-light"
+            className="text-on-surface-variant text-base sm:text-lg md:text-xl max-w-2xl mb-12 short-lg:mb-8 leading-relaxed font-light"
           >
             Soluciones integrales para la {' '}
             <span className="text-on-surface font-medium">
@@ -100,15 +96,16 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* Right panel — slide in from right */}
+        {/* Right panel: pre-rendered 3D enclosure + telemetry HUD. Below lg it stacks under the
+            CTAs; on lg+ the 4:5 panel never grows taller than the viewport minus navbar and padding. */}
         <motion.div
-          className="lg:col-span-5 relative hidden lg:block"
+          className="lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]"
           variants={slideFromRight}
           initial="hidden"
           animate="visible"
           transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HmiPanel />
+          <HeroPanelVideo />
         </motion.div>
       </div>
     </section>

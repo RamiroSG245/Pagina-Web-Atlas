@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { beamDuration } from '../../lib/gridBeam'
 
 /**
  * Grid with amber "signal" pulses travelling along circuit-like traces.
@@ -13,13 +14,6 @@ import type { CSSProperties } from 'react'
  * whose multiples of CELL line up with the CSS grid, so traces sit on grid lines.
  */
 const CELL = 48
-/** Pulse speed in px per second. */
-const SPEED = 240
-/**
- * One cycle in path-length units: the head travels 1 (the whole trace) plus an
- * off-path rest; must match the `--beam-*` offsets below and the node keyframes.
- */
-const CYCLE = 1.7
 
 interface Trace {
   d: string
@@ -57,7 +51,7 @@ export default function GridBeamBackground() {
       <svg className="absolute top-0 right-0 h-[768px] w-[1440px]" viewBox="0 0 1440 768" fill="none">
         {traces.map((t) => {
           const timing = {
-            animationDuration: `${((t.length * CYCLE) / SPEED).toFixed(2)}s`,
+            animationDuration: `${beamDuration(t.length).toFixed(2)}s`,
             animationDelay: `-${t.phase}s`,
           } as CSSProperties
           return (

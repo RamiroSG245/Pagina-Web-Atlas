@@ -1,4 +1,7 @@
 @import "tailwindcss";
+
+/* Desktop viewports with little height (laptops with browser chrome): the hero tightens up. */
+@custom-variant short-lg (@media (min-width: 64rem) and (max-height: 50rem));
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/inter";
 @import "@fontsource/chakra-petch/400.css";
@@ -291,3 +294,21 @@ body {
 }
 .btn-press:disabled,
 .btn-press[aria-disabled="true"] { transform: none; }
+
+/* ── Hero background: engineering drawing grid ──
+   Minor 24px grid + major 120px grid, centred horizontally and anchored to the top. */
+.hero-blueprint {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
+}
+
+/* Radial fade so the grid dissolves toward the hero edges. */
+.hero-grid-mask {
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 62% at 62% 42%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+}
