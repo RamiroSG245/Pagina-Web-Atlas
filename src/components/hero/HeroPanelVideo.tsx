@@ -2,26 +2,33 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } f
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import clsx from 'clsx'
 import { EASE_TECH } from '../../lib/animations'
+import { BOX_ASPECT, type PanelConfig, type PanelHud, type Tag } from './panels'
 
 /* ── Media ─────────────────────────────────────────────────────────────── */
-
-const MEDIA_BASE = '/media/hero'
-
-const MEDIA = {
-  intro: { webm: `${MEDIA_BASE}/hero-panel-intro.webm`, mp4: `${MEDIA_BASE}/hero-panel-intro.mp4` },
-  loop: { webm: `${MEDIA_BASE}/hero-panel-loop.webm`, mp4: `${MEDIA_BASE}/hero-panel-loop.mp4` },
-  poster: `${MEDIA_BASE}/hero-panel-poster.webp`,
-} as const
-
-/** Seconds into the intro when the door settles open (Blender frame 72 @ 30 fps ≈ 2.4 s). */
-const DOOR_OPEN_AT = 2.3
 
 /**
  * Feathered edge so the clip melts into the hero grid. The video background is #090e1b,
  * the same as the page, so the fade only reveals the grid lines behind it.
  */
 const EDGE_MASK = 'radial-gradient(ellipse 68% 70% at 50% 50%, #000 58%, transparent 100%)'
-const MASK_STYLE: CSSProperties = { maskImage: EDGE_MASK, WebkitMaskImage: EDGE_MASK }
+
+/** Content of the wide clips stays inside their central ~84 %, so on narrow screens the frame may
+ *  shrink to 100vw / 0.84: only the empty #090e1b margins fall outside the viewport. */
+const MOBILE_CONTENT_SHARE = 0.84
+
+/**
+ * Media frame for a panel: same height as the shared 4:5 box, centred, and as wide as the clip's
+ * aspect needs. A 4:5 clip fills the box exactly; a wider one bleeds sideways over the background.
+ */
+function frameStyle(panel: PanelConfig): CSSProperties {
+  const widthRatio = panel.width / panel.height / BOX_ASPECT
+  return {
+    width: widthRatio > 1 ? `min(${(widthRatio * 100).toFixed(2)}%, calc(100vw / ${MOBILE_CONTENT_SHARE}))` : '100%',
+    aspectRatio: `${panel.width} / ${panel.height}`,
+    maskImage: EDGE_MASK,
+    WebkitMaskImage: EDGE_MASK,
+  }
+}
 
 /* ── Environment ───────────────────────────────────────────────────────── */
 
@@ -61,23 +68,6 @@ function onFirstFrame(video: HTMLVideoElement, callback: () => void) {
 
 /* ── Telemetry (simulated) ─────────────────────────────────────────────── */
 
-interface Tag {
-  id: string
-  label: string
-  unit: string
-  base: number
-  step: number
-  digits: number
-  /** Half-width of the normal operating band: the sparkline never zooms in tighter than this. */
-  band: number
-}
-
-const TAGS: readonly Tag[] = [
-  { id: 'PT-101', label: 'Presión de línea', unit: 'kg/cm²', base: 12.2, step: 0.12, digits: 1, band: 0.5 },
-  { id: 'FT-102', label: 'Caudal', unit: 'm³/h', base: 36.9, step: 0.3, digits: 1, band: 1.2 },
-  { id: 'TT-103', label: 'Temperatura', unit: '°C', base: 61.4, step: 0.06, digits: 1, band: 0.3 },
-]
-
 const TICK_MS = 1000
 /** Samples kept per tag (one per tick): ~28 s of history. */
 const HISTORY = 28
@@ -98,9 +88,9 @@ function mulberry32(seed: number) {
 }
 
 /** Representative history so the sparkline is meaningful from the first paint. */
-function seedHistory(): number[][] {
-  const rand = mulberry32(20241)
-  return TAGS.map((tag) => {
+function seedHistory(tags: readonly Tag[], seed: number): number[][] {
+  const rand = mulberry32(seed)
+  return tags.map((tag) => {
     const series = [tag.base]
     for (let i = 1; i < HISTORY; i++) series.push(nextValue(series[i - 1], tag, rand))
     return series
@@ -108,17 +98,17 @@ function seedHistory(): number[][] {
 }
 
 /** Mean-reverting walk for all tags at once, each with its own rolling history; frozen when not live. */
-function useTelemetry(live: boolean) {
-  const [history, setHistory] = useState(seedHistory)
+function useTelemetry(hud: PanelHud, live: boolean) {
+  const [history, setHistory] = useState(() => seedHistory(hud.tags, hud.seed))
   useEffect(() => {
     if (!live) return
     const id = window.setInterval(() => {
       setHistory((prev) =>
-        prev.map((series, i) => [...series.slice(1 - HISTORY), nextValue(series[series.length - 1], TAGS[i], Math.random)]),
+        prev.map((series, i) => [...series.slice(1 - HISTORY), nextValue(series[series.length - 1], hud.tags[i], Math.random)]),
       )
     }, TICK_MS)
     return () => window.clearInterval(id)
-  }, [live])
+  }, [live, hud])
   return history
 }
 
@@ -191,14 +181,16 @@ function Sparkline({ series, tag }: { series: readonly number[]; tag: Tag }) {
 /* ── HUD ───────────────────────────────────────────────────────────────── */
 
 interface TelemetryHudProps {
+  hud: PanelHud
   live: boolean
   reduce: boolean
   showSimBadge: boolean
   showSparkline: boolean
 }
 
-function TelemetryHud({ live, reduce, showSimBadge, showSparkline }: TelemetryHudProps) {
-  const history = useTelemetry(live)
+function TelemetryHud({ hud, live, reduce, showSimBadge, showSparkline }: TelemetryHudProps) {
+  const TAGS = hud.tags
+  const history = useTelemetry(hud, live)
   const [active, setActive] = useState(0)
 
   return (
@@ -211,7 +203,7 @@ function TelemetryHud({ live, reduce, showSimBadge, showSparkline }: TelemetryHu
       // where the column has room; on mobile it stays inside the frame (no horizontal overflow).
       className="absolute left-0 bottom-0 sm:bottom-[9%] lg:-left-6 w-[64%] sm:w-[min(18.5rem,70%)] lg:w-[min(18.5rem,74%)] rounded-lg border border-outline-variant bg-surface-container-lowest/85 backdrop-blur-sm shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] font-mono text-on-surface-variant select-none"
       role="group"
-      aria-label={`Telemetría simulada del PLC-01${showSparkline ? `: tendencia de ${TAGS[active].label}` : ''}`}
+      aria-label={`Telemetría simulada de ${hud.device}${showSparkline ? `: tendencia de ${TAGS[active].label}` : ''}`}
     >
       {/* Row paddings are tighter when the sparkline is on, so the card height barely changes. */}
       <div
@@ -227,7 +219,7 @@ function TelemetryHud({ live, reduce, showSimBadge, showSparkline }: TelemetryHu
             animate={live ? { opacity: [1, 0.3, 1] } : { opacity: 1 }}
             transition={live ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
           />
-          PLC-01 · <span className="text-green-400">Online</span>
+          {hud.device} · <span className="text-green-400">{hud.status}</span>
         </span>
         {showSimBadge && <span className="text-outline">Sim</span>}
       </div>
@@ -305,10 +297,18 @@ function TelemetryHud({ live, reduce, showSimBadge, showSparkline }: TelemetryHu
         )}
       >
         {/* Protocol name stays uppercase; the scan time keeps its SI unit in lowercase. */}
-        <span>
-          <span className="uppercase">OPC-UA</span> · 250 ms
+        {/* Mixed case on purpose: SI units ("ms") and product names keep their own casing. */}
+        <span className="truncate">
+          {hud.footerShort ? (
+            <>
+              <span className="sm:hidden">{hud.footerShort}</span>
+              <span className="hidden sm:inline">{hud.footer}</span>
+            </>
+          ) : (
+            hud.footer
+          )}
         </span>
-        <span className="uppercase text-primary">● Link</span>
+        <span className="shrink-0 uppercase text-primary">● {hud.link}</span>
       </div>
     </motion.div>
   )
@@ -319,6 +319,7 @@ function TelemetryHud({ live, reduce, showSimBadge, showSparkline }: TelemetryHu
 type Phase = 'intro' | 'loop'
 
 interface HeroPanelVideoProps {
+  panel: PanelConfig
   className?: string
   /** Show a small "SIM" badge in the HUD header to flag simulated telemetry. Off by default. */
   showSimBadge?: boolean
@@ -331,7 +332,8 @@ interface HeroPanelVideoProps {
  * to a seamless LED loop without a black frame, and reveals a compact telemetry HUD when
  * the door settles. Reduced motion, data saver or a blocked autoplay show the static poster.
  */
-export default function HeroPanelVideo({ className, showSimBadge = false, showSparkline = true }: HeroPanelVideoProps) {
+export default function HeroPanelVideo({ panel, className, showSimBadge = false, showSparkline = true }: HeroPanelVideoProps) {
+  const { media } = panel
   const rootRef = useRef<HTMLDivElement>(null)
   const introRef = useRef<HTMLVideoElement>(null)
   const loopRef = useRef<HTMLVideoElement>(null)
@@ -375,8 +377,8 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
 
   const handleIntroProgress = useCallback(() => {
     const intro = introRef.current
-    if (intro && intro.currentTime >= DOOR_OPEN_AT) setDoorOpen(true)
-  }, [])
+    if (intro && intro.currentTime >= panel.doorOpenAt) setDoorOpen(true)
+  }, [panel.doorOpenAt])
 
   // Safety net: with `loop` set, `ended` should never fire; if a browser stops at the end anyway,
   // restart from the first frame.
@@ -399,23 +401,21 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
   }, [])
 
   return (
-    <div
-      ref={rootRef}
-      className={clsx('relative mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:max-w-[30rem]', className)}
-    >
+    // Fills the shared 4:5 box of the switcher; the media frame inside may be wider (see frameStyle).
+    <div ref={rootRef} className={clsx('absolute inset-0', className)}>
       {/* Only the media is an image for assistive tech; the HUD below has interactive buttons. */}
       <div
         role="img"
-        aria-label="Tablero eléctrico industrial de Atlas Tecnologías con la puerta abierta: variador de frecuencia, borneras y módulos de seguridad."
-        className="relative aspect-[4/5]"
-        style={MASK_STYLE}
+        aria-label={panel.ariaLabel}
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        style={frameStyle(panel)}
       >
         {isStatic ? (
           <img
-            src={MEDIA.poster}
+            src={media.poster}
             alt=""
-            width={720}
-            height={900}
+            width={panel.width}
+            height={panel.height}
             decoding="async"
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover"
@@ -436,8 +436,8 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
             >
               {/* MP4 first: Safari also accepts the VP9 WebM, but its `loop` stalls on the last
                   frame after a few cycles (WebKit bug). Every target browser plays H.264. */}
-              <source src={MEDIA.loop.mp4} type="video/mp4" />
-              <source src={MEDIA.loop.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
+              <source src={media.loop.mp4} type="video/mp4" />
+              <source src={media.loop.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
             </video>
             {phase === 'intro' && (
               <video
@@ -453,15 +453,15 @@ export default function HeroPanelVideo({ className, showSimBadge = false, showSp
                 onTimeUpdate={handleIntroProgress}
                 onEnded={handleIntroEnded}
               >
-                <source src={MEDIA.intro.mp4} type="video/mp4" />
-                <source src={MEDIA.intro.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
+                <source src={media.intro.mp4} type="video/mp4" />
+                <source src={media.intro.webm} type='video/webm; codecs="vp9"' onError={handleSourceError} />
               </video>
             )}
           </>
         )}
       </div>
 
-      <AnimatePresence>{showHud && <TelemetryHud live={live} reduce={reduce || isStatic} showSimBadge={showSimBadge} showSparkline={showSparkline} />}</AnimatePresence>
+      <AnimatePresence>{showHud && <TelemetryHud hud={panel.hud} live={live} reduce={reduce || isStatic} showSimBadge={showSimBadge} showSparkline={showSparkline} />}</AnimatePresence>
     </div>
   )
 }

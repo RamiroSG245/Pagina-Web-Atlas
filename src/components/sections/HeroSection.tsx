@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
-import HeroPanelVideo from '../hero/HeroPanelVideo'
+import HeroPanelSwitcher from '../hero/HeroPanelSwitcher'
 import HeroBackground from '../hero/HeroBackground'
 
 function scrollToSection(href: string) {
@@ -40,7 +40,8 @@ export default function HeroSection() {
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}
         <motion.div
-          className="lg:col-span-7"
+          // Above the panel column: the wider Hot Oil clip bleeds sideways (background only) and must stay under the copy.
+          className="relative z-10 lg:col-span-7"
           variants={heroStagger}
           initial="hidden"
           animate="visible"
@@ -96,7 +97,7 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* Right panel: pre-rendered 3D enclosure + telemetry HUD. Below lg it stacks under the
+        {/* Right panel: switcher of pre-rendered 3D enclosures + telemetry HUD. Below lg it stacks under the
             CTAs; on lg+ the 4:5 panel never grows taller than the viewport minus navbar and padding. */}
         <motion.div
           className="lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]"
@@ -105,7 +106,7 @@ export default function HeroSection() {
           animate="visible"
           transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HeroPanelVideo />
+          <HeroPanelSwitcher />
         </motion.div>
       </div>
     </section>
