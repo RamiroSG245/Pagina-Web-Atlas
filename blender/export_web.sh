@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Encode the rendered PNG frames into the hero web assets.
-# Usage: blender/export_web.sh [frames_dir] [out_dir]
-#   defaults: blender/render/frames  →  public/media/hero
+# Usage: blender/export_web.sh [frames_dir] [out_dir] [width] [prefix]
+#   defaults: blender/render/frames  →  public/media/hero, 720 px wide, hero-panel-*
+#   Tablero 2: blender/export_web.sh blender/render/hotoil/frames public/media/hero 1080 hero-hotoil
+#   (every clip comes out 900 px high, so both panels share the same vertical scale)
 set -euo pipefail
 
 FRAMES="${1:-blender/render/frames}"
 OUT="${2:-public/media/hero}"
-WIDTH=720
+WIDTH="${3:-720}"
+PREFIX="${4:-hero-panel}"
 mkdir -p "$OUT"
 
 # Browsers decode as BT.709 limited range; without an explicit matrix ffmpeg uses BT.601
@@ -24,15 +27,15 @@ encode() { # name start count vp9_crf x264_crf
     -vf "$VF" "${TAGS[@]}" "${X264[@]}" -crf "$5" "$OUT/$name.mp4"
 }
 
-encode hero-panel-intro 1 75 36 25    # Frames 1–75: door opens.
-encode hero-panel-loop 76 120 38 26   # Frames 76–195: periodic LED loop.
+encode "$PREFIX-intro" 1 75 36 25    # Frames 1–75: door opens.
+encode "$PREFIX-loop" 76 120 38 26   # Frames 76–195: periodic LED loop.
 
 # Poster: door open, LEDs on (frame 76). Uses libwebp if ffmpeg has it, else cwebp.
 if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libwebp; then
   ffmpeg -v error -y -i "$FRAMES/0076.png" -vf "scale=${WIDTH}:-2:flags=lanczos" \
-    -c:v libwebp -quality 82 -compression_level 6 "$OUT/hero-panel-poster.webp"
+    -c:v libwebp -quality 82 -compression_level 6 "$OUT/$PREFIX-poster.webp"
 else
-  cwebp -quiet -q 82 -m 6 -resize "$WIDTH" 0 "$FRAMES/0076.png" -o "$OUT/hero-panel-poster.webp"
+  cwebp -quiet -q 82 -m 6 -resize "$WIDTH" 0 "$FRAMES/0076.png" -o "$OUT/$PREFIX-poster.webp"
 fi
 
-ls -l "$OUT" | awk 'NR>1 {printf "%8.1f KB  %s\n", $5/1024, $9}'
+ls -l "$OUT"/"$PREFIX"-* | awk '{printf "%8.1f KB  %s\n", $5/1024, $9}'

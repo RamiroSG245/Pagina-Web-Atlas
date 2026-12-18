@@ -1,7 +1,7 @@
 # Tablero 3D del Hero — pipeline Blender → web
 
 Escena: `setup_atlas_panel.py` (probado en Blender 5.3.1; compatible con 4.x).
-Componente web: `src/components/hero/HeroPanelVideo.tsx`. Por defecto el Hero sigue mostrando `HmiPanel`; en desarrollo, `/?hero=video` muestra el tablero para comparar.
+Componente web: `src/components/hero/HeroPanelVideo.tsx` (reproductor) dentro de `HeroPanelSwitcher.tsx` (carrusel de tableros, configurado en `panels.ts`).
 
 Toda la escena es **procedural**: no hacen falta archivos CAD para renderizar. Cada equipo cuelga de un Empty `CAD_*`; si más adelante conseguís el modelo real, `import_cad()` lo reemplaza.
 
@@ -158,3 +158,27 @@ Qué hace el componente:
 - Con `prefers-reduced-motion`, Save-Data / `prefers-reduced-data` o un autoplay bloqueado (por ejemplo, el modo de bajo consumo de iOS), muestra el poster estático con el HUD.
 - El HUD aparece en el segundo 2,3 del intro, cuando la puerta se asienta. Se ubica sobre la puerta abierta, a la izquierda, sin tapar el variador.
 - El loop se pausa cuando sale de pantalla o la pestaña queda en segundo plano.
+
+---
+
+## Tablero 2 — Hot Oil (`setup_hotoil_panel.py`)
+
+Modelado según los planos topográficos `0001-TC-E-TOP-001` Rev B (hojas 1–3). **No lleva nombres de cliente**: las placas dicen `TABLERO DE CONTROL · HOT OIL` y `TABLERO ELÉCTRICO TS1`.
+
+- Importa los helpers de `setup_atlas_panel.py`, así que estudio, exposición, placa `#090e1b`, shadow catcher, glare, lente y azimut de cámara son los mismos que en el Tablero 1.
+- Mismo ritmo: intro 1–75 (puerta principal 6→72, TS1 12→75 con 0,2 s de desfase, barra LED 16→40) y loop periódico 76–195.
+- Cuadro **1296×1080** con `sensor_fit = VERTICAL`: los 36 mm cubren siempre los 1080 px de alto, como en el cuadro vertical del Tablero 1. Con `AUTO`, un cuadro apaisado pasaría a usar el ancho y acercaría la cámara sin aviso.
+- La tapa del cobertor de la HMI queda levantada 115° desde el frame 1.
+
+```bash
+blender/make_hotoil_textures.sh                              # HMI, placas, leyendas (ImageMagick 7)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/setup_hotoil_panel.py
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/hotoil_panel.blend \
+  --python blender/render_hotoil_check.py -- 120 Camera /tmp/check.png [samples] [percent]   # frame suelto
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/hotoil_panel.blend -a           # → blender/render/hotoil/frames
+blender/export_web.sh blender/render/hotoil/frames public/media/hero 1080 hero-hotoil        # 1080×900, mismos codecs
+```
+
+`Camera_Detail` es solo para verificar las filas 1–3; el clip web usa `Camera`.
+
+En la web, `HeroPanelSwitcher` mantiene la caja 4:5 del Tablero 1. El clip del Tablero 2 (6:5) se dibuja a la misma altura y desborda a los costados solo con fondo, así que cambiar de tablero no mueve el layout.
