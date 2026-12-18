@@ -2,8 +2,7 @@
 # Encode the rendered PNG frames into the hero web assets.
 # Usage: blender/export_web.sh [frames_dir] [out_dir] [width] [prefix]
 #   defaults: blender/render/frames  →  public/media/hero, 720 px wide, hero-panel-*
-#   Tablero 2: blender/export_web.sh blender/render/hotoil/frames public/media/hero 1080 hero-hotoil
-#   (every clip comes out 900 px high, so both panels share the same vertical scale)
+#   Tablero 2 (modular clips) and Tablero 1's closing clip: blender/export_hotoil_clips.sh
 set -euo pipefail
 
 FRAMES="${1:-blender/render/frames}"
@@ -13,9 +12,10 @@ PREFIX="${4:-hero-panel}"
 mkdir -p "$OUT"
 
 # Browsers decode as BT.709 limited range; without an explicit matrix ffmpeg uses BT.601
-# and the #090e1b background drifts by a few levels.
-VF="scale=${WIDTH}:-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
-TAGS=(-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv)
+# and the #090e1b background drifts by a few levels. The transfer is tagged sRGB, which is what the PNGs
+# are: with bt709, hardware decoders apply that curve (#040c1c on screen) and software ones do not.
+VF="scale=${WIDTH}:-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709:range=tv"
+TAGS=(-colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv)
 VP9=(-c:v libvpx-vp9 -b:v 0 -row-mt 1 -deadline good -cpu-used 1 -an)
 X264=(-c:v libx264 -preset slow -profile:v high -movflags +faststart -an)
 
