@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { fadeUp, slideFromRight, heroStagger } from '../../lib/animations'
-import HeroPanelVideo from '../hero/HeroPanelVideo'
+import HeroPanelSwitcher from '../hero/HeroPanelSwitcher'
 import HeroBackground from '../hero/HeroBackground'
 
 function scrollToSection(href: string) {
@@ -37,10 +37,11 @@ export default function HeroSection() {
       {/* Engineering grid — parallax */}
       <HeroBackground y={parallaxY} />
 
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 grid lg:grid-cols-12 gap-12 items-center">
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:py-8 short-lg:py-4 grid lg:grid-cols-12 gap-12 items-center">
         {/* Left content — staggered entry */}
         <motion.div
-          className="lg:col-span-7"
+          // Above the panel column: the wider Hot Oil clip bleeds sideways (background only) and must stay under the copy.
+          className="relative z-10 lg:col-span-7"
           variants={heroStagger}
           initial="hidden"
           animate="visible"
@@ -96,16 +97,17 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* Right panel: pre-rendered 3D enclosure + telemetry HUD. Below lg it stacks under the
-            CTAs; on lg+ the 4:5 panel never grows taller than the viewport minus navbar and padding. */}
+        {/* Right panel: switcher of pre-rendered 3D enclosures + telemetry bar. Below lg it stacks under
+            the CTAs; on lg+ the switcher sizes the render so everything fits above the fold. Past 1280 px the column moves
+            into the right margin (up to 80 px) to clear the headline. */}
         <motion.div
-          className="lg:col-span-5 relative w-full max-w-[420px] mx-auto mt-8 lg:mt-0 lg:max-w-[min(100%,calc((100svh-9rem)*0.8))]"
+          className="lg:col-span-5 relative w-full mx-auto mt-8 lg:mt-0 lg:left-[clamp(0px,(100vw-1280px)*0.225,80px)]"
           variants={slideFromRight}
           initial="hidden"
           animate="visible"
           transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HeroPanelVideo />
+          <HeroPanelSwitcher />
         </motion.div>
       </div>
     </section>

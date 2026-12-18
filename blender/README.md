@@ -1,7 +1,7 @@
 # Tablero 3D del Hero — pipeline Blender → web
 
 Escena: `setup_atlas_panel.py` (probado en Blender 5.3.1; compatible con 4.x).
-Componente web: `src/components/hero/HeroPanelVideo.tsx`. Por defecto el Hero sigue mostrando `HmiPanel`; en desarrollo, `/?hero=video` muestra el tablero para comparar.
+Componentes web en `src/components/hero/`: `HeroPanelSwitcher.tsx` (carrusel, barra de telemetría y selector), `HeroPanelVideo.tsx` (un tablero) y `panels.ts` (clips, puertas y hitboxes). Ver la Fase 3.
 
 Toda la escena es **procedural**: no hacen falta archivos CAD para renderizar. Cada equipo cuelga de un Empty `CAD_*`; si más adelante conseguís el modelo real, `import_cad()` lo reemplaza.
 
@@ -135,6 +135,8 @@ Escala a 720 px de ancho, codifica VP9 (CRF 36/38) y H.264 (CRF 25/26 con `fasts
 
 Los navegadores interpretan el video como BT.709 de rango limitado. Por eso el script fuerza `out_color_matrix=bt709` y etiqueta el stream con `setparams`: sin eso, la etiqueta sRGB del PNG pisa la del encoder. Está en un script bash porque zsh no separa variables con varios flags.
 
+La **transferencia** va etiquetada como sRGB (`iec61966-2-1`), que es la de los PNG. Con `bt709`, el decodificador por hardware de macOS aplica esa curva y el fondo sale `#040c1c`; el de software, que Chrome usa en los videos chicos, no la aplica. Esa diferencia dejaba un recuadro visible alrededor del overlay del TS1.
+
 Probado con el render de vista previa: el fondo codificado da Y'CbCr 28/134/125, que es exactamente `#090e1b` en BT.709 de rango limitado. Pesos medidos con el render final: intro 57 KB (WebM) / 74 KB (MP4), loop 25 KB / 30 KB y poster 17 KB. En total, 108 KB en WebM o 128 KB en MP4, poster incluido.
 
 **Peso**: cada navegador baja *una* sola familia (WebM o MP4) más el poster, así que el presupuesto de 1,5 MB aplica a `intro + loop + poster` de un mismo formato. Si te pasás, subí el CRF de a 2 puntos (36 → 38 → 40). El fondo es plano y la mayoría del cuadro está quieto, así que comprime muy bien.
@@ -145,16 +147,65 @@ Probado con el render de vista previa: el fondo codificado da Y'CbCr 28/134/125,
 
 ## Fase 3 — Integración
 
-Cuando existan los cinco archivos en `public/media/hero/`, reemplazá en `src/components/sections/HeroSection.tsx`:
+| Archivo | Responsabilidad |
+|---|---|
+| `panels.ts` | Configuración de cada tablero: capas, clips, puertas, polígonos clicables y telemetría |
+| `useDoors.ts` | Máquina de estados por puerta: `open → closing → closed → opening` |
+| `ClipStack.tsx` | Pila de `<video>`, uno por clip. Nunca cambia un `src` |
+| `DoorHotspots.tsx` | SVG con los polígonos clicables, puntos ámbar y tooltips |
+| `TelemetryBar.tsx` | Barra SCADA debajo del tablero, de alto fijo |
 
-```tsx
-import HeroPanelVideo from '../hero/HeroPanelVideo'
-// …
-<HeroPanelVideo />   // en lugar de <HmiPanel />
+- **Cambio de clip sin parpadeo**: cada clip empieza en el cuadro en que termina el anterior. El nuevo arranca debajo y sube recién cuando pintó su primer cuadro (`requestVideoFrameCallback`).
+- **Clic o swipe**: un toque que se desplaza 10 px o más en horizontal no acciona la puerta.
+- **Fallback**: con `prefers-reduced-motion`, Save-Data o el autoplay bloqueado se muestra el poster estático, sin puertas interactivas.
+- El loop se pausa cuando sale de pantalla o la pestaña queda en segundo plano.
+- Los polígonos y puntos de `panels.ts` están en píxeles del video codificado (720×900 y 1080×900). Si cambia la cámara o el ángulo de una puerta, hay que volver a medirlos.
+
+---
+
+## Tablero 2 — Hot Oil (`setup_hotoil_panel.py`)
+
+Modelado según los planos topográficos `0001-TC-E-TOP-001` Rev B (hojas 1–3). **No lleva nombres de cliente**: las placas dicen `TABLERO DE CONTROL · HOT OIL` y `TABLERO ELÉCTRICO TS1`.
+
+- Importa los helpers de `setup_atlas_panel.py`, así que estudio, exposición, placa `#090e1b`, shadow catcher, glare, lente y azimut de cámara son los mismos que en el Tablero 1.
+- Mismo ritmo: intro 1–75 (puerta principal 6→72, TS1 12→75 con 0,2 s de desfase, barra LED 16→40) y loop periódico 76–195.
+- Cuadro **1296×1080** con `sensor_fit = VERTICAL`: los 36 mm cubren siempre los 1080 px de alto, como en el cuadro vertical del Tablero 1. Con `AUTO`, un cuadro apaisado pasaría a usar el ancho y acercaría la cámara sin aviso.
+- La tapa del cobertor de la HMI queda levantada 115° desde el frame 1.
+
+```bash
+blender/make_hotoil_textures.sh                              # HMI, placas, leyendas (ImageMagick 7)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/setup_hotoil_panel.py
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/hotoil_panel.blend \
+  --python blender/render_hotoil_check.py -- 120 Camera /tmp/check.png [samples] [percent]   # frame suelto
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/hotoil_panel.blend -a           # → blender/render/hotoil/frames
 ```
 
-Qué hace el componente:
-- Reproduce `intro` una vez. Al terminar arranca `loop`, que ya está cargado debajo, y retira el intro recién cuando el loop pintó su primer frame (`requestVideoFrameCallback`, o el evento `playing` como respaldo). No aparece ningún cuadro negro en el cambio.
-- Con `prefers-reduced-motion`, Save-Data / `prefers-reduced-data` o un autoplay bloqueado (por ejemplo, el modo de bajo consumo de iOS), muestra el poster estático con el HUD.
-- El HUD aparece en el segundo 2,3 del intro, cuando la puerta se asienta. Se ubica sobre la puerta abierta, a la izquierda, sin tapar el variador.
-- El loop se pausa cuando sale de pantalla o la pestaña queda en segundo plano.
+`Camera_Detail` es solo para verificar las filas 1–3; el clip web usa `Camera`.
+
+### Clips modulares (puertas interactivas)
+
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+for c in main hmi ts1; do $B -b blender/hotoil_panel.blend --python blender/render_hotoil_clips.py -- $c; done
+blender/export_hotoil_clips.sh     # también genera hero-panel-close del Tablero 1
+```
+
+130 cuadros a ~25 s cada uno (CPU, M4 Pro). El script saltea los cuadros que ya existen, así que se puede cortar y retomar. Necesita además los cuadros `76–195` de `render/hotoil/frames` para el loop.
+
+| Clip | Cuadros | Qué se mueve |
+|---|---|---|
+| `hotoil_main_open` / `_close` | 72 | Puerta principal 0 → 102°, barra LED y LEDs de los equipos |
+| `hotoil_main_loop` | 120 | LEDs de comunicaciones |
+| `hotoil_hmi_open` / `_close` | 22 | Tapa de la HMI 0 → 115°, con la puerta principal cerrada |
+| `hotoil_ts1_open` / `_close` | 36 | Puerta del TS1 0 → 78°, recortada y superpuesta |
+
+Los `_close` son los mismos cuadros al revés. Los de las puertas van a 37,5 fps: 1,25× más rápido sin descartar cuadros.
+
+**Costura del TS1.** La puerta principal le hace sombra a la luz principal, y por eso la pared izquierda del TS1 cambia unos 16 niveles (de 255) entre abierta y cerrada. De ahí salen dos reglas:
+
+1. El recorte empieza en la esquina del TS1 (`x = 714` de 1080). La pared queda en la capa base.
+2. La capa base tiene el TS1 cerrado, y el overlay solo se ve mientras esa puerta no está cerrada.
+
+El recorte está definido en dos lugares que tienen que coincidir: `TS1_CROP` en `export_hotoil_clips.sh` y `crop` en `panels.ts`.
+
+En la web, `HeroPanelSwitcher` mantiene la caja 4:5 del Tablero 1. El clip del Tablero 2 (6:5) se dibuja a la misma altura y desborda a los costados solo con fondo, así que cambiar de tablero no mueve el layout.
