@@ -7,8 +7,6 @@ export interface Tag {
   base: number
   step: number
   digits: number
-  /** Half-width of the normal operating band: the sparkline never zooms in tighter than this. */
-  band: number
 }
 
 export interface PanelHud {
@@ -24,8 +22,6 @@ export interface PanelHud {
   /** Header badge, by state of the main door. */
   openBadge: string
   closedBadge: string
-  /** Seed for the first-paint history (stable SSR-like first frame). */
-  seed: number
 }
 
 /* ── Doors and clips ───────────────────────────────────────────────────── */
@@ -120,52 +116,6 @@ const clip = (name: string, loop = false): Clip => ({ mp4: `${BASE}/${name}.mp4`
 
 export const PANELS: readonly PanelConfig[] = [
   {
-    id: 'powerflex',
-    name: 'Tablero PowerFlex',
-    shortName: 'PowerFlex',
-    ariaLabel:
-      'Tablero eléctrico industrial de Atlas Tecnologías con la puerta abierta: variador de frecuencia, borneras y módulos de seguridad.',
-    poster: `${BASE}/hero-panel-poster.webp`,
-    width: 720,
-    height: 900,
-    layers: [
-      {
-        id: 'base',
-        intro: 'open',
-        clips: { open: clip('hero-panel-intro'), loop: clip('hero-panel-loop', true), close: clip('hero-panel-close') },
-      },
-    ],
-    doors: [
-      {
-        id: 'main',
-        layer: 'base',
-        openClip: 'open',
-        closeClip: 'close',
-        loopClip: 'loop',
-        initial: 'opening',
-        openLabel: 'Abrir puerta principal',
-        closeLabel: 'Cerrar puerta principal',
-        open: { points: '28,127 252,148 252,602 33,629', dot: [38, 377], tip: 'start' },
-        // Tablero 1 rests ajar (18°): the visible slit of the interior is part of the target.
-        closed: { points: '243,147 428,127 472,138 477,617 428,630 243,602', dot: [420, 377], tip: 'center' },
-      },
-    ],
-    hud: {
-      device: 'PLC-01',
-      status: 'Online',
-      tags: [
-        { id: 'PT-101', label: 'Presión de línea', unit: 'kg/cm²', base: 12.2, step: 0.12, digits: 1, band: 0.5 },
-        { id: 'FT-102', label: 'Caudal', unit: 'm³/h', base: 36.9, step: 0.3, digits: 1, band: 1.2 },
-        { id: 'TT-103', label: 'Temperatura', unit: '°C', base: 61.4, step: 0.06, digits: 1, band: 0.3 },
-      ],
-      aux: 'OPC-UA',
-      link: '250 ms',
-      openBadge: 'En servicio',
-      closedBadge: 'Puerta cerrada · En servicio',
-      seed: 20241,
-    },
-  },
-  {
     id: 'hot-oil',
     name: 'Tablero Hot Oil',
     shortName: 'Hot Oil',
@@ -239,16 +189,60 @@ export const PANELS: readonly PanelConfig[] = [
       status: 'SIL3',
       // Same values as the PROCESOS screen on the HMI of the render.
       tags: [
-        { id: 'TT-101', label: 'Temperatura de salida de aceite', unit: '°C', base: 151.0, step: 0.12, digits: 1, band: 0.6 },
-        { id: 'PT-102', label: 'Presión de aceite', unit: 'bar', base: 3.4, step: 0.02, digits: 2, band: 0.08 },
-        { id: 'FT-103', label: 'Caudal de aceite', unit: 'm³/h', base: 18.0, step: 0.15, digits: 1, band: 0.6 },
+        { id: 'TT-101', label: 'Temperatura de salida de aceite', unit: '°C', base: 151.0, step: 0.12, digits: 1 },
+        { id: 'PT-102', label: 'Presión de aceite', unit: 'bar', base: 3.4, step: 0.02, digits: 2 },
+        { id: 'FT-103', label: 'Caudal de aceite', unit: 'm³/h', base: 18.0, step: 0.15, digits: 1 },
       ],
       aux: 'PanelView Plus 7',
       auxShort: 'PanelView 7',
       link: 'EC7800',
       openBadge: 'En servicio',
       closedBadge: 'Puerta cerrada · HMI activa',
-      seed: 7800,
+    },
+  },
+  {
+    id: 'powerflex',
+    name: 'Tablero PowerFlex',
+    shortName: 'PowerFlex',
+    ariaLabel:
+      'Tablero eléctrico industrial de Atlas Tecnologías con la puerta abierta: variador de frecuencia, borneras y módulos de seguridad.',
+    poster: `${BASE}/hero-panel-poster.webp`,
+    width: 720,
+    height: 900,
+    layers: [
+      {
+        id: 'base',
+        intro: 'open',
+        clips: { open: clip('hero-panel-intro'), loop: clip('hero-panel-loop', true), close: clip('hero-panel-close') },
+      },
+    ],
+    doors: [
+      {
+        id: 'main',
+        layer: 'base',
+        openClip: 'open',
+        closeClip: 'close',
+        loopClip: 'loop',
+        initial: 'opening',
+        openLabel: 'Abrir puerta principal',
+        closeLabel: 'Cerrar puerta principal',
+        open: { points: '28,127 252,148 252,602 33,629', dot: [38, 377], tip: 'start' },
+        // Tablero 1 rests ajar (18°): the visible slit of the interior is part of the target.
+        closed: { points: '243,147 428,127 472,138 477,617 428,630 243,602', dot: [420, 377], tip: 'center' },
+      },
+    ],
+    hud: {
+      device: 'PLC-01',
+      status: 'Online',
+      tags: [
+        { id: 'PT-101', label: 'Presión de línea', unit: 'kg/cm²', base: 12.2, step: 0.12, digits: 1 },
+        { id: 'FT-102', label: 'Caudal', unit: 'm³/h', base: 36.9, step: 0.3, digits: 1 },
+        { id: 'TT-103', label: 'Temperatura', unit: '°C', base: 61.4, step: 0.06, digits: 1 },
+      ],
+      aux: 'OPC-UA',
+      link: '250 ms',
+      openBadge: 'En servicio',
+      closedBadge: 'Puerta cerrada · En servicio',
     },
   },
 ]

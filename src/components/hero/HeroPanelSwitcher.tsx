@@ -89,7 +89,7 @@ interface Slide {
 }
 
 /**
- * Hero panel carousel: Tablero 1 first (its media loads with the page); the others mount, and so
+ * Hero panel carousel: the first panel's media loads with the page; the others mount, and so
  * fetch their clips, only when selected. Every switch remounts the player, so the door-opening intro
  * always replays. The 4:5 box, the telemetry bar and the selector have fixed sizes: no layout shift.
  */
@@ -138,8 +138,9 @@ export default function HeroPanelSwitcher() {
     >
       {/* On lg+ the box is as tall as the viewport allows once navbar, paddings, bar and selector are
           placed (17rem, 15rem on short screens). Both renders have ~11 % of empty background above the
-          canopy and ~8 % below the base: the negative margins hand that space back. */}
-      <div className="mx-auto w-full max-w-[26rem] lg:max-w-[min(100%,calc((100svh-17rem)*0.917))] short-lg:max-w-[min(100%,calc((100svh-15rem)*0.917))]">
+          canopy and ~8 % below the base: the negative margins hand that space back. Below 1440 px wide
+          the box also narrows to 88 %, so the open TS1 door stays inside the viewport. */}
+      <div className="mx-auto w-full max-w-[26rem] lg:max-w-[min(100%,calc(88%+max(0px,(100vw-1280px)*0.4)),calc((100svh-17rem)*0.917))] short-lg:max-w-[min(100%,calc(88%+max(0px,(100vw-1280px)*0.4)),calc((100svh-15rem)*0.917))]">
         <div className="relative -mb-[8%] -mt-[8%] aspect-[4/5]">
           <AnimatePresence initial={false} custom={dir}>
             <motion.div

@@ -98,9 +98,10 @@ export default function HeroSection() {
         </motion.div>
 
         {/* Right panel: switcher of pre-rendered 3D enclosures + telemetry bar. Below lg it stacks under
-            the CTAs; on lg+ the switcher sizes the render so everything fits above the fold. */}
+            the CTAs; on lg+ the switcher sizes the render so everything fits above the fold. Past 1280 px the column moves
+            into the right margin (up to 80 px) to clear the headline. */}
         <motion.div
-          className="lg:col-span-5 relative w-full mx-auto mt-8 lg:mt-0"
+          className="lg:col-span-5 relative w-full mx-auto mt-8 lg:mt-0 lg:left-[clamp(0px,(100vw-1280px)*0.225,80px)]"
           variants={slideFromRight}
           initial="hidden"
           animate="visible"
