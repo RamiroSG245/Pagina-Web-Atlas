@@ -1,6 +1,6 @@
 # Hero — puertas interactivas, clips modulares y HUD en barra
 
-Objective: click-to-open/close doors on both 3D panels, modular clips, uncluttered Hero layout. Branch: `feat/hero-tablero-hot-oil`. Delivery: ask-on-risk.
+Objective: click-to-open/close doors on both 3D panels, modular clips, uncluttered Hero layout. Branch: `feat/hero-tablero-hot-oil` (merged in PR #11, deleted). Delivery: ask-on-risk.
 Test runner: none in the repo → `npm run build` + scripted Google Chrome checks (Playwright, scratchpad only) + pixel comparison of renders.
 
 ## Specs
@@ -35,3 +35,4 @@ Test runner: none in the repo → `npm run build` + scripted Google Chrome check
 - L7 Bugs found by measuring: (a) `reverse` read all 195 frames → `trim` first; (b) one-frame flash when the covered clip was rewound in the same task as the raise → rewind 200 ms later, 0 odd frames in ~4300 recorded; (c) visible box around the TS1 overlay: hardware vs software decoding of the bt709 transfer → clips tagged sRGB, background on screen now exactly #090e1b.
 - L8 TS1 mask: 9 px of the 1080 px frame, weighted to the right (~6 px on screen), not 8–10 CSS px: a wider ramp would lie on the wall whose light changes. Checked in Chrome only; Safari not tested.
 - L9 (2026-12-18) User: "colocar como Tablero principal y primero al "Tablero Hot Oil" y al segundo el de "Tablero Powerflex"", "Mover ligeramente la posicion de los tablero a la derecha", "Eliminar la grafica de tendendia en el HUD". Done: panel order swapped; on lg the column moves right with the viewport (36 px at 1440, max 80) and the box narrows below 1440 px so TS1 stays on screen (gap headline → lid at 1440: 0 → 33 px); sparkline removed.
+- L10 (2026-12-18) User: "en iphone funciona bien, pushea, PR y mergea". Safari and iPhone tested by hand by the user, both OK (supersedes the "Safari not tested" note in L8). PR #11 merged to `main` (`2b2928f`); the 26 browser checks pass in Chrome against https://www.atlas-tec.com. Gentle AI review not run: its consent prompt was never answered. Feature closed.
