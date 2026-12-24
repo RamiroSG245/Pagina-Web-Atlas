@@ -79,7 +79,6 @@ plate() { # file width height pointsize text
     -draw "roundrectangle 8,8 $(($2 - 9)),$(($3 - 9)) 10,10" -stroke none \
     -font "$F_BOLD" -pointsize "$4" -fill "#f2f2f2" -gravity center -annotate +0+2 "$5" "$OUT/$1"
 }
-plate hotoil_plate_main.png 1800 220 104 "TABLERO DE CONTROL · HOT OIL"
 plate hotoil_plate_ts1.png 1400 220 100 "TABLERO ELÉCTRICO TS1"
 for t in R S T; do
   magick -size 160x80 "xc:#0b0b0c" -font "$F_BOLD" -pointsize 58 -fill "#f2f2f2" -gravity center -annotate +0+2 "$t" "$OUT/hotoil_tag_$t.png"

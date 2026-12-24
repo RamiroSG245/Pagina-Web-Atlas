@@ -165,7 +165,7 @@ Probado con el render de vista previa: el fondo codificado da Y'CbCr 28/134/125,
 
 ## Tablero 2 — Hot Oil (`setup_hotoil_panel.py`)
 
-Modelado según los planos topográficos `0001-TC-E-TOP-001` Rev B (hojas 1–3). **No lleva nombres de cliente**: las placas dicen `TABLERO DE CONTROL · HOT OIL` y `TABLERO ELÉCTRICO TS1`.
+Modelado según los planos topográficos `0001-TC-E-TOP-001` Rev B (hojas 1–3). **No lleva nombres de cliente**: el cobertor no lleva cartel y la única placa dice `TABLERO ELÉCTRICO TS1`.
 
 - Importa los helpers de `setup_atlas_panel.py`, así que estudio, exposición, placa `#090e1b`, shadow catcher, glare, lente y azimut de cámara son los mismos que en el Tablero 1.
 - Mismo ritmo: intro 1–75 (puerta principal 6→72, TS1 12→75 con 0,2 s de desfase, barra LED 16→40) y loop periódico 76–195.

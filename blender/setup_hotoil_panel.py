@@ -3,7 +3,7 @@ setup_hotoil_panel.py — Hero panel #2: "Tablero de Control - Hot Oil" (Blender
 
 Procedural model built from the topographic drawings 0001-TC-E-TOP-001 Rev B (sheets 1–3):
   - Main enclosure 800 × 1500 × 500 mm (Tecnobox GP081505T) on a 50 mm plinth, sloped canopy
-    with an engraved plate, door hinged on the left with a PanelView Plus 7 10.4" HMI (lit even
+    with a plain fascia (no title plate), door hinged on the left with a PanelView Plus 7 10.4" HMI (lit even
     when closed), emergency stop and quarter-turn locks.
   - TS1 side cabinet (500 × 600 × 225 mm) on the right wall; its door faces +X (sheet 1 shows it
     edge-on from the front) and is hinged on its rear edge, i.e. on the right when facing it.
@@ -14,7 +14,7 @@ Studio, background and render settings are imported from setup_atlas_panel.py (T
 clips share exposure, #090e1b plate, shadow catcher, glare, lens and camera azimuth. Timing matches
 too: intro 1–75 (doors open, interior powers up) and a periodic 120-frame loop 76–195.
 
-No customer names anywhere: plates read TABLERO DE CONTROL · HOT OIL and TABLERO ELÉCTRICO TS1.
+No customer names anywhere. The canopy carries no title plate; the only plate reads TABLERO ELÉCTRICO TS1.
 Textures come from make_hotoil_textures.sh (blender/textures/hotoil_*.png).
 
 Run headless:
@@ -242,7 +242,6 @@ def build_materials():
         "filter": mat_simple("ATL_Filter_Mat", "#3a3b3e", roughness=0.95),
         "heater": mat_metal("ATL_Heater_Anodized", "#1c1d20", 0.35, 0.5),
         "chrome": mat_metal("ATL_Chrome", "#d8dbde", 0.08, 0.16),
-        "plate_main": mat_label("ATL_Plate_HotOil", tex("hotoil_plate_main.png")),
         "plate_ts1": mat_label("ATL_Plate_TS1", tex("hotoil_plate_ts1.png")),
         "estop_legend": mat_label("ATL_EStop_Legend", tex("hotoil_estop.png")),
         "hazard": mat_decal_alpha("ATL_Hazard_Triangle", tex("hotoil_hazard.png")),
@@ -290,17 +289,13 @@ def build_enclosure(coll, m):
     box("Body_Lip_B", (W, 0.008, lip), (0, y, PL + lip / 2), e, coll)
     box("Plinth", (W - 0.01, D - 0.01, PL), (0, 0, PL / 2), m["pedestal"], coll, 0.002)
 
-    # Sloped canopy (higher at the front, sheet 2), spacers, front fascia with the engraved plate.
+    # Sloped canopy (higher at the front, sheet 2), spacers and a plain front fascia (no plate).
     for i, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
         box(f"Canopy_Spacer_{i}", (0.03, 0.03, 0.03), (sx * (W / 2 - 0.05), sy * (D / 2 - 0.05), BODY_TOP + 0.015), e, coll, 0.001)
     slab = box("Canopy", (W + 0.08, 0.73, 0.025), (0, -0.015, BODY_TOP + 0.062), e, coll, 0.004)
     slab.rotation_euler.x = math.radians(-5.0)
     fy = -0.015 - 0.365
     box("Canopy_Fascia", (W + 0.08, 0.016, 0.115), (0, fy, BODY_TOP + 0.078), e, coll, 0.003)
-    box("Canopy_Plate_Backing", (0.62, 0.003, 0.082), (0, fy - 0.0095, BODY_TOP + 0.08), m["pl_black"], coll, 0.001)
-    decal("Canopy_Plate_Text", 0.6, 0.0733, coll, (0, fy - 0.0112, BODY_TOP + 0.08), m["plate_main"])
-    for i, sx in enumerate((-1, 1)):
-        cyl(f"Canopy_Plate_Rivet_{i}", 0.0028, 0.002, (sx * 0.302, fy - 0.0116, BODY_TOP + 0.08), m["screw"], coll)
 
     # Galvanized mounting plate and floor glands (instrument cable entry area).
     box("Mounting_Plate", (PLATE_W, 0.003, PLATE_H), (0, PLATE_Y, PLATE_TOP - PLATE_H / 2), m["galv"], coll, 0.0008)
