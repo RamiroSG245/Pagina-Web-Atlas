@@ -44,7 +44,9 @@ const ClipStack = forwardRef<ClipStackHandle, ClipStackProps>(function ClipStack
   const current = useRef<string | null>(null) // Last requested clip.
   const shown = useRef(first) // Clip on top.
   const depth = useRef(1)
-  // Clips that only a click can need load after the first one, so they never compete with it.
+  const pending = useRef<string | null>(null) // Requested before its <video> was mounted.
+  // Only the first clip loads with the page. Loops mount once it has painted (they play after it ends), and
+  // clips that only a click can need mount after it ends, so neither competes with it for bandwidth.
   const [primed, setPrimed] = useState(false)
   const [painted, setPainted] = useState(false)
 
@@ -78,7 +80,11 @@ const ClipStack = forwardRef<ClipStackHandle, ClipStackProps>(function ClipStack
   const play = useCallback(
     (id: string) => {
       const video = videos.current.get(id)
-      if (!video) return
+      if (!video) {
+        pending.current = id
+        return
+      }
+      pending.current = null
       current.current = id
       if (video.currentTime > 0) video.currentTime = 0
       onNextFrame(video, () => {
@@ -96,6 +102,12 @@ const ClipStack = forwardRef<ClipStackHandle, ClipStackProps>(function ClipStack
     if (painted) onFirstPaint?.()
   }, [painted, onFirstPaint])
 
+  // A clip requested before it mounted (e.g. the first clip ended without ever painting) plays once it is there.
+  useEffect(() => {
+    const id = pending.current
+    if (id && videos.current.has(id)) play(id)
+  }, [painted, primed, play])
+
   useEffect(() => {
     const id = current.current
     const video = id ? videos.current.get(id) : undefined
@@ -110,7 +122,7 @@ const ClipStack = forwardRef<ClipStackHandle, ClipStackProps>(function ClipStack
   return (
     <>
       {Object.entries(clips).map(([id, clip]) =>
-        id === first || clip.loop || primed ? (
+        id === first || (clip.loop && painted) || primed ? (
           <video
             key={id}
             ref={(el) => {
