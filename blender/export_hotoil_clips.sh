@@ -20,21 +20,22 @@ COLOR="format=yuv420p,setparams=color_primaries=bt709:color_trc=iec61966-2-1:col
 SCALE="flags=lanczos:out_color_matrix=bt709:out_range=tv"
 TAGS=(-colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv)
 VP9=(-c:v libvpx-vp9 -b:v 0 -row-mt 1 -deadline good -cpu-used 1 -an)
-X264=(-c:v libx264 -preset slow -profile:v high -movflags +faststart -an)
+X264=(-c:v libx264 -profile:v high -movflags +faststart -an)
 
-encode() { # name frames_dir start count fps width filters vp9_crf x264_crf
-  local name=$1 in=(-framerate "$5" -start_number "$3" -i "$2/%04d.png" -frames:v "$4")
+encode() { # name frames_dir start count fps width filters vp9_crf x264_crf [x264_preset, default slow]
+  local name=$1 in=(-framerate "$5" -start_number "$3" -i "$2/%04d.png" -frames:v "$4") preset=${10:-slow}
   # trim first: `reverse` reads the whole image sequence, not just the -frames:v that are written.
   local vf="trim=end_frame=$4,scale=$6:-2:$SCALE,$7$COLOR"
   ffmpeg -v error -y "${in[@]}" -vf "$vf" "${TAGS[@]}" "${VP9[@]}" -crf "$8" "$OUT/$name.webm"
-  ffmpeg -v error -y "${in[@]}" -vf "$vf" "${TAGS[@]}" "${X264[@]}" -crf "$9" "$OUT/$name.mp4"
+  ffmpeg -v error -y "${in[@]}" -vf "$vf" "${TAGS[@]}" "${X264[@]}" -preset "$preset" -crf "$9" "$OUT/$name.mp4"
 }
 
 # Tablero 1: only the closing clip is new (intro reversed).
 encode hero-panel-close $T1 1 75 75/2 720 "reverse," 36 25
 
 # Tablero 2, base layer.
-encode hotoil_main_open $T2/main 1 72 30 1080 "" 36 25
+# The first clip of the page: lighter H.264 (veryslow, CRF 28: -28 % bytes, SSIM 0.9911 vs 0.9932).
+encode hotoil_main_open $T2/main 1 72 30 1080 "" 36 28 veryslow
 encode hotoil_main_close $T2/main 1 72 75/2 1080 "reverse," 36 25
 
 # The loop frames 76–195 have TS1 open; the base layer needs it shut. That area and the floor are static in
